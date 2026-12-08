@@ -3,20 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Щебень VPN — SchebenOS</title>
+    <title>Щебень VPN — SchebenOS v11</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Шрифты -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body data-theme="violet">
 
-    <!-- Кастомный курсор -->
+    <!-- Курсор -->
     <div class="cur-dot" id="cur-dot"></div>
     <div class="cur-ring" id="cur-ring"></div>
 
-    <!-- Фоновые эффекты -->
+    <!-- Фон -->
     <div class="bg-glow">
         <div class="bg-blob b1"></div>
         <div class="bg-blob b2"></div>
@@ -33,10 +30,9 @@
                 <span>ЩЕБЕНЬ</span>
             </a>
             <div class="nav-links">
-                <a href="#features">Возможности</a>
-                <a href="#phone">ЩебеньPhone</a>
+                <a href="#features">Технологии</a>
+                <a href="#phone">Устройство</a>
                 <a href="#docs">Документация</a>
-                <a href="#pricing">Тарифы</a>
             </div>
             <div class="nav-right">
                 <button class="icon-btn" onclick="toggleThemeModal()">🎨</button>
@@ -45,18 +41,18 @@
         </div>
     </nav>
 
-    <!-- HERO -->
+    <!-- Главный экран -->
     <header class="hero reveal">
-        <div class="hero-badge"><span class="pill">v10.0</span> SchebenOS Engine</div>
+        <div class="hero-badge"><span class="pill">v11.0</span> SchebenOS Engine</div>
         <h1>Приватность<br><span class="grad">без границ</span></h1>
-        <p class="lead">Дроби пакеты, кроши файрволы, слушай генеративную музыку. Полноценная операционная система прямо в браузере.</p>
+        <p class="lead">Дроби пакеты, кроши файрволы, слушай генеративную музыку. Полноценная операционная система прямо в твоем браузере.</p>
         <div class="hero-cta">
-            <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Открыть ЩебеньPhone</button>
+            <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить систему</button>
             <button class="btn btn-ghost" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Узнать больше</button>
         </div>
     </header>
 
-    <!-- BENTO GRID (Фичи) -->
+    <!-- Bento Grid -->
     <section id="features" class="section reveal">
         <div class="section-head">
             <h2>Технологии <span class="grad">Щебня</span></h2>
@@ -65,16 +61,16 @@
         <div class="bento">
             <div class="bento-card bg3">
                 <div class="bento-icon">🛡️</div>
-                <h3>Военное шифрование AES-256</h3>
-                <p>Твой трафик — гравий. WireGuard + Perfect Forward Secrecy. Никакой DPI не пробьёт.</p>
+                <h3>Военное шифрование</h3>
+                <p>AES-256-GCM и протокол WireGuard. Твой трафик — это гравий, который невозможно собрать обратно без ключа.</p>
             </div>
             <div class="bento-card bg2">
                 <div class="bento-icon">🎵</div>
                 <h3>Генеративная музыка</h3>
-                <p>8 уникальных треков с барабанами и басом. Настоящий синтез в реальном времени.</p>
+                <p>8 уникальных треков с барабанами, басом и реверберацией. Настоящий синтез в реальном времени.</p>
             </div>
             <div class="bento-card bg2-2"><div class="bento-icon">🚀</div><h3>15+ приложений</h3><p>Всё внутри девайса.</p></div>
-            <div class="bento-card bg2-2"><div class="bento-icon">⛶</div><h3>Режим планшета</h3><p>Разверни на весь экран.</p></div>
+            <div class="bento-card bg2-2"><div class="bento-icon">⛶</div><h3>Режим планшета</h3><p>Идеальная адаптация.</p></div>
             <div class="bento-card bg2-2"><div class="bento-icon">🎨</div><h3>Кастомизация</h3><p>Темы, обои, корпуса.</p></div>
         </div>
     </section>
@@ -83,115 +79,90 @@
     <section id="phone" class="section reveal">
         <div class="section-head">
             <h2>Попробуй <span class="grad">ЩебеньPhone</span></h2>
-            <p>Нажми на иконку ⛶, чтобы развернуть на весь экран как планшет</p>
+            <p>Нажми ⛶, чтобы развернуть девайс в планшетный режим</p>
         </div>
         
-        <div class="phone-wrap" id="phone-wrap">
-            <!-- Корпус телефона -->
-            <div class="phone-device" id="phone-device">
-                <div class="phone-screen wall-1" id="phone-screen">
-                    <div class="notch"></div>
-                    
-                    <div class="status-bar">
-                        <span id="phone-time">09:41</span>
-                        <div class="status-icons"><span>📶</span><span>🛜</span><span>🔋</span></div>
-                    </div>
-
-                    <!-- Домашний экран -->
-                    <div class="home-screen" id="home-screen">
-                        <div class="phone-home-clock" id="phone-home-clock">09:41</div>
-                        <div class="phone-home-date" id="phone-home-date">Пятница, 12 мая</div>
-                        <div class="app-grid" id="app-grid"></div>
-                        <div class="dock" id="phone-dock"></div>
-                        <div class="home-indicator"></div>
-                    </div>
-
-                    <!-- Экран приложения -->
-                    <div class="app-screen" id="app-screen">
-                        <div class="app-screen-header">
-                            <button class="back-btn" onclick="closeApp()">←</button>
-                            <div class="app-title" id="app-title">App</div>
+        <div class="phone-container">
+            <div class="phone-wrap" id="phone-wrap">
+                <!-- Корпус -->
+                <div class="phone-device" id="phone-device">
+                    <div class="phone-screen wall-1" id="phone-screen">
+                        <div class="notch"></div>
+                        
+                        <div class="status-bar">
+                            <span id="phone-time">09:41</span>
+                            <div class="status-icons"><span>📶</span><span>🛜</span><span>🔋</span></div>
                         </div>
-                        <div class="app-screen-content" id="app-content"></div>
+
+                        <!-- Домашний экран -->
+                        <div class="home-screen" id="home-screen">
+                            <div class="phone-home-clock" id="phone-home-clock">09:41</div>
+                            <div class="phone-home-date" id="phone-home-date">Пятница, 12 мая</div>
+                            <div class="app-grid" id="app-grid"></div>
+                            <div class="dock" id="phone-dock"></div>
+                            <div class="home-indicator"></div>
+                        </div>
+
+                        <!-- Оверлей приложения -->
+                        <div class="app-screen" id="app-screen">
+                            <div class="app-screen-header">
+                                <button class="back-btn" onclick="closeApp()">←</button>
+                                <div class="app-title" id="app-title">App</div>
+                            </div>
+                            <div class="app-screen-content" id="app-content"></div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Панель управления телефоном -->
+            <!-- Управление -->
             <div class="phone-controls" id="phone-controls">
-                <button onclick="toggleFullscreen()" title="Режим планшета" id="fs-btn">⛶</button>
-                <button onclick="cycleWallpaper()" title="Сменить обои">🖼️</button>
-                <button onclick="cycleCase()" title="Сменить корпус">📱</button>
+                <button onclick="toggleFullscreen()" title="Планшет" id="fs-btn">⛶</button>
+                <button onclick="cycleWallpaper()" title="Обои">🖼️</button>
+                <button onclick="cycleCase()" title="Корпус">📱</button>
                 <div class="divider"></div>
-                <button onclick="toggleThemeModal()" title="Сменить тему">🎨</button>
+                <button onclick="toggleThemeModal()" title="Тема">🎨</button>
             </div>
         </div>
     </section>
 
-    <!-- ДОКУМЕНТАЦИЯ -->
+    <!-- Документация -->
     <section id="docs" class="section reveal">
         <div class="section-head">
             <h2>Документация</h2>
-            <p>Всё, что нужно знать о системе</p>
         </div>
         <div class="docs-layout">
             <aside class="docs-sidebar">
                 <button class="doc-btn active" onclick="switchDoc('intro', this)">Введение</button>
-                <button class="doc-btn" onclick="switchDoc('music', this)">Музыкальный движок</button>
+                <button class="doc-btn" onclick="switchDoc('audio', this)">Звук и Музыка</button>
                 <button class="doc-btn" onclick="switchDoc('security', this)">Безопасность</button>
             </aside>
             <div class="docs-content">
                 <div class="doc-art active" id="doc-intro">
                     <h2>Что такое SchebenOS?</h2>
-                    <p>Это концепт операционной системы, работающей прямо в браузере. Она включает в себя VPN, AI-инструменты, игры, калькулятор и многое другое.</p>
-                    <div class="callout">Нажми ⛶ под телефоном, чтобы оценить мощь планшетного режима.</div>
+                    <p>Это концепт операционной системы, работающей прямо в браузере. Внутри: VPN, AI-инструменты, игры, калькулятор и генеративный музыкальный плеер.</p>
+                    <div class="callout">Нажми ⛶ под телефоном, чтобы оценить мощь планшетного режима. Все элементы перестроятся автоматически.</div>
                 </div>
-                <div class="doc-art" id="doc-music">
-                    <h2>Генеративная музыка</h2>
-                    <p>Наш музыкальный движок использует Web Audio API для синтеза звука в реальном времени. Это не MP3-файлы, а настоящие математические осцилляторы.</p>
-                    <p>Мы добавили барабаны (Kick, Snare, Hi-hat), бас-линии и арпеджио. Попробуйте трек "Dark Phonk".</p>
+                <div class="doc-art" id="doc-audio">
+                    <h2>Звуковой движок</h2>
+                    <p>Мы используем Web Audio API с кастомными фильтрами (Lowpass, Reverb), чтобы звук не резал слух. Треки генерируются процедурно с барабанами, басом и арпеджио.</p>
                 </div>
                 <div class="doc-art" id="doc-security">
                     <h2>Безопасность</h2>
-                    <p>Мы используем AES-256-GCM и протокол WireGuard. Zero-Logs политика гарантирует, что ваши данные не сохраняются.</p>
+                    <p>AES-256-GCM, WireGuard и политика Zero-Logs. Твои данные не сохраняются.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ОТЗЫВЫ -->
-    <section class="section reveal">
-        <div class="section-head">
-            <h2>Что говорят <span class="grad">пользователи</span></h2>
-        </div>
-        <div class="tst-grid">
-            <div class="tst-card">
-                <div class="tst-stars">★★★★★</div>
-                <p>«Планшетный режим — это что-то невероятное. Сижу на кухне, слушаю Lo-fi и играю в Дроби пакеты. 10/10.»</p>
-                <div class="tst-author"><div class="tst-avt">А</div><div><div class="n">Алексей</div><div class="r">Frontend Dev</div></div></div>
-            </div>
-            <div class="tst-card">
-                <div class="tst-stars">★★★★★</div>
-                <p>«Генеративная музыка реально звучит как из 2077 года. Трек Trance Gate просто разрывает.»</p>
-                <div class="tst-author"><div class="tst-avt">М</div><div><div class="n">Мария</div><div class="r">Sound Designer</div></div></div>
-            </div>
-            <div class="tst-card">
-                <div class="tst-stars">★★★★★</div>
-                <p>«Наконец-то VPN и развлечения в одном месте. И всё это работает без единого бэкенда.»</p>
-                <div class="tst-author"><div class="tst-avt">К</div><div><div class="n">Кирилл</div><div class="r">Pentester</div></div></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
     <footer>
-        <div class="footer-btm">© 2026 ЩЕБЕНЬ VPN · SchebenOS v10.0</div>
+        <div class="footer-btm">© 2026 ЩЕБЕНЬ VPN · SchebenOS v11.0</div>
     </footer>
 
-    <!-- Модалка смены темы -->
+    <!-- Модалка тем -->
     <div class="modal-overlay" id="theme-modal" onclick="if(event.target===this)toggleThemeModal()">
         <div class="modal-box">
-            <h2>🎨 Тема</h2>
+            <h2>🎨 Выбери тему</h2>
             <div class="theme-btns">
                 <button onclick="setTheme('violet')" style="background:linear-gradient(135deg,#8b5cf6,#22d3ee)"></button>
                 <button onclick="setTheme('pink')" style="background:linear-gradient(135deg,#ec4899,#fb923c)"></button>
@@ -201,7 +172,6 @@
         </div>
     </div>
 
-    <!-- Подключаем логику -->
     <script src="app.js"></script>
 </body>
 </html>
