@@ -3,17 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Щебень VPN — SchebenOS v11</title>
+    <title>Щебень VPN — SchebenOS v12 ULTRA</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body data-theme="violet">
 
-    <!-- Курсор -->
     <div class="cur-dot" id="cur-dot"></div>
     <div class="cur-ring" id="cur-ring"></div>
 
-    <!-- Фон -->
     <div class="bg-glow">
         <div class="bg-blob b1"></div>
         <div class="bg-blob b2"></div>
@@ -22,7 +20,6 @@
     <div class="bg-grid"></div>
     <div class="grain"></div>
 
-    <!-- Навигация -->
     <nav class="navbar">
         <div class="nav-inner">
             <a href="#" class="logo">
@@ -32,27 +29,26 @@
             <div class="nav-links">
                 <a href="#features">Технологии</a>
                 <a href="#phone">Устройство</a>
+                <a href="#pricing">Тарифы</a>
                 <a href="#docs">Документация</a>
             </div>
             <div class="nav-right">
                 <button class="icon-btn" onclick="toggleThemeModal()">🎨</button>
-                <div class="pro-badge free" id="pro-badge" onclick="activatePro()">FREE</div>
+                <div class="pro-badge free" id="pro-badge" onclick="openPricing()">FREE</div>
             </div>
         </div>
     </nav>
 
-    <!-- Главный экран -->
     <header class="hero reveal">
-        <div class="hero-badge"><span class="pill">v11.0</span> SchebenOS Engine</div>
+        <div class="hero-badge"><span class="pill">v12.0</span> SchebenOS ULTRA Engine</div>
         <h1>Приватность<br><span class="grad">без границ</span></h1>
-        <p class="lead">Дроби пакеты, кроши файрволы, слушай генеративную музыку. Полноценная операционная система прямо в твоем браузере.</p>
+        <p class="lead">Дроби пакеты, кроши файрволы, играй в игры, общайся с ИИ. Полноценная операционная система прямо в твоем браузере.</p>
         <div class="hero-cta">
             <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить систему</button>
-            <button class="btn btn-ghost" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Узнать больше</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Тарифы</button>
         </div>
     </header>
 
-    <!-- Bento Grid -->
     <section id="features" class="section reveal">
         <div class="section-head">
             <h2>Технологии <span class="grad">Щебня</span></h2>
@@ -69,13 +65,12 @@
                 <h3>Генеративная музыка</h3>
                 <p>8 уникальных треков с барабанами, басом и реверберацией. Настоящий синтез в реальном времени.</p>
             </div>
-            <div class="bento-card bg2-2"><div class="bento-icon">🚀</div><h3>15+ приложений</h3><p>Всё внутри девайса.</p></div>
-            <div class="bento-card bg2-2"><div class="bento-icon">⛶</div><h3>Режим планшета</h3><p>Идеальная адаптация.</p></div>
-            <div class="bento-card bg2-2"><div class="bento-icon">🎨</div><h3>Кастомизация</h3><p>Темы, обои, корпуса.</p></div>
+            <div class="bento-card bg2-2"><div class="bento-icon">🤖</div><h3>ИИ-Ассистент</h3><p>Локальный AI на JS.</p></div>
+            <div class="bento-card bg2-2"><div class="bento-icon">🎮</div><h3>Игры</h3><p>Змейка, 2048, Реакция.</p></div>
+            <div class="bento-card bg2-2"><div class="bento-icon">💬</div><h3>Чаты и Боты</h3><p>Переписки сохраняются.</p></div>
         </div>
     </section>
 
-    <!-- ЩЕБЕНЬ PHONE -->
     <section id="phone" class="section reveal">
         <div class="section-head">
             <h2>Попробуй <span class="grad">ЩебеньPhone</span></h2>
@@ -84,7 +79,6 @@
         
         <div class="phone-container">
             <div class="phone-wrap" id="phone-wrap">
-                <!-- Корпус -->
                 <div class="phone-device" id="phone-device">
                     <div class="phone-screen wall-1" id="phone-screen">
                         <div class="notch"></div>
@@ -94,7 +88,6 @@
                             <div class="status-icons"><span>📶</span><span>🛜</span><span>🔋</span></div>
                         </div>
 
-                        <!-- Домашний экран -->
                         <div class="home-screen" id="home-screen">
                             <div class="phone-home-clock" id="phone-home-clock">09:41</div>
                             <div class="phone-home-date" id="phone-home-date">Пятница, 12 мая</div>
@@ -103,7 +96,6 @@
                             <div class="home-indicator"></div>
                         </div>
 
-                        <!-- Оверлей приложения -->
                         <div class="app-screen" id="app-screen">
                             <div class="app-screen-header">
                                 <button class="back-btn" onclick="closeApp()">←</button>
@@ -115,7 +107,6 @@
                 </div>
             </div>
 
-            <!-- Управление -->
             <div class="phone-controls" id="phone-controls">
                 <button onclick="toggleFullscreen()" title="Планшет" id="fs-btn">⛶</button>
                 <button onclick="cycleWallpaper()" title="Обои">🖼️</button>
@@ -126,40 +117,88 @@
         </div>
     </section>
 
-    <!-- Документация -->
-    <section id="docs" class="section reveal">
+    <!-- ТАРИФЫ -->
+    <section id="pricing" class="section reveal">
         <div class="section-head">
-            <h2>Документация</h2>
+            <h2>Тарифы <span class="grad">Щебня</span></h2>
+            <p>Выбери свою скорость</p>
         </div>
+        <div class="pricing-grid">
+            <div class="price-card">
+                <div class="price-icon">🪨</div>
+                <h3>FREE</h3>
+                <div class="price">0₽<span>/мес</span></div>
+                <ul>
+                    <li>✅ Базовый VPN</li>
+                    <li>✅ 3 приложения</li>
+                    <li>❌ ИИ-ассистент</li>
+                    <li>❌ Игры</li>
+                </ul>
+                <button class="p-btn full" onclick="selectPlan('free')">Текущий</button>
+            </div>
+            <div class="price-card featured">
+                <div class="price-tag">🔥 Популярный</div>
+                <div class="price-icon">💎</div>
+                <h3>PRO</h3>
+                <div class="price">299₽<span>/мес</span></div>
+                <ul>
+                    <li>✅ Всё из FREE</li>
+                    <li>✅ ИИ-ассистент</li>
+                    <li>✅ Все игры</li>
+                    <li>✅ Приоритетная поддержка</li>
+                </ul>
+                <button class="p-btn full primary" onclick="selectPlan('pro')">Выбрать PRO</button>
+            </div>
+            <div class="price-card">
+                <div class="price-icon">👑</div>
+                <h3>ULTRA</h3>
+                <div class="price">999₽<span>/мес</span></div>
+                <ul>
+                    <li>✅ Всё из PRO</li>
+                    <li>✅ 10 устройств</li>
+                    <li>✅ Выделенный сервер</li>
+                    <li>✅ Кастомные темы</li>
+                </ul>
+                <button class="p-btn full" onclick="selectPlan('ultra')">Выбрать ULTRA</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="docs" class="section reveal">
+        <div class="section-head"><h2>Документация</h2></div>
         <div class="docs-layout">
             <aside class="docs-sidebar">
                 <button class="doc-btn active" onclick="switchDoc('intro', this)">Введение</button>
                 <button class="doc-btn" onclick="switchDoc('audio', this)">Звук и Музыка</button>
                 <button class="doc-btn" onclick="switchDoc('security', this)">Безопасность</button>
+                <button class="doc-btn" onclick="switchDoc('ai', this)">ИИ-Ассистент</button>
             </aside>
             <div class="docs-content">
                 <div class="doc-art active" id="doc-intro">
                     <h2>Что такое SchebenOS?</h2>
-                    <p>Это концепт операционной системы, работающей прямо в браузере. Внутри: VPN, AI-инструменты, игры, калькулятор и генеративный музыкальный плеер.</p>
+                    <p>Это концепт операционной системы, работающей прямо в браузере. Внутри: VPN, AI-инструменты, игры, чаты и генеративный музыкальный плеер.</p>
                     <div class="callout">Нажми ⛶ под телефоном, чтобы оценить мощь планшетного режима. Все элементы перестроятся автоматически.</div>
                 </div>
                 <div class="doc-art" id="doc-audio">
                     <h2>Звуковой движок</h2>
-                    <p>Мы используем Web Audio API с кастомными фильтрами (Lowpass, Reverb), чтобы звук не резал слух. Треки генерируются процедурно с барабанами, басом и арпеджио.</p>
+                    <p>Мы используем Web Audio API с кастомными фильтрами (Lowpass, Reverb), чтобы звук не резал слух. Треки генерируются процедурно.</p>
                 </div>
                 <div class="doc-art" id="doc-security">
                     <h2>Безопасность</h2>
                     <p>AES-256-GCM, WireGuard и политика Zero-Logs. Твои данные не сохраняются.</p>
+                </div>
+                <div class="doc-art" id="doc-ai">
+                    <h2>ИИ-Ассистент</h2>
+                    <p>Локальный AI на JS. Отвечает на вопросы, шутит, помогает с кодом. Работает офлайн, без серверов.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <footer>
-        <div class="footer-btm">© 2026 ЩЕБЕНЬ VPN · SchebenOS v11.0</div>
+        <div class="footer-btm">© 2026 ЩЕБЕНЬ VPN · SchebenOS v12.0 ULTRA</div>
     </footer>
 
-    <!-- Модалка тем -->
     <div class="modal-overlay" id="theme-modal" onclick="if(event.target===this)toggleThemeModal()">
         <div class="modal-box">
             <h2>🎨 Выбери тему</h2>
@@ -167,8 +206,21 @@
                 <button onclick="setTheme('violet')" style="background:linear-gradient(135deg,#8b5cf6,#22d3ee)"></button>
                 <button onclick="setTheme('pink')" style="background:linear-gradient(135deg,#ec4899,#fb923c)"></button>
                 <button onclick="setTheme('lime')" style="background:linear-gradient(135deg,#a3e635,#22d3ee)"></button>
+                <button onclick="setTheme('sunset')" style="background:linear-gradient(135deg,#f43f5e,#fbbf24)"></button>
             </div>
             <button class="close-modal-btn" onclick="toggleThemeModal()">Закрыть</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pricing-modal" onclick="if(event.target===this)closePricing()">
+        <div class="modal-box">
+            <h2>💎 Выбери тариф</h2>
+            <p style="color:var(--dim);margin-bottom:20px">Открой все возможности Щебня</p>
+            <div class="theme-btns">
+                <button onclick="selectPlan('pro')" style="background:linear-gradient(135deg,#fbbf24,#fb923c);width:auto;padding:0 24px;border-radius:12px;height:50px;color:#000;font-weight:700">PRO</button>
+                <button onclick="selectPlan('ultra')" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);width:auto;padding:0 24px;border-radius:12px;height:50px;color:#fff;font-weight:700">ULTRA</button>
+            </div>
+            <button class="close-modal-btn" onclick="closePricing()">Закрыть</button>
         </div>
     </div>
 
