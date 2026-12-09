@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Щебень VPN — Приватность без границ</title>
-<meta name="description" content="Щебень VPN — приватность, ИИ-ассистент, генеративная музыка, игры, чаты и погода прямо в браузере.">
+<meta name="description" content="VPN, ИИ, музыка, игры, камера, терминал — целая вселенная в браузере.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -20,6 +20,7 @@
   <div class="blob b1"></div>
   <div class="blob b2"></div>
   <div class="blob b3"></div>
+  <div class="blob b4"></div>
 </div>
 <div class="bg-grid" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
@@ -34,10 +35,12 @@
       <a href="#features">Возможности</a>
       <a href="#phone">Устройство</a>
       <a href="#pricing">Тарифы</a>
-      <a href="#docs">Документация</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#faq">FAQ</a>
     </div>
     <div class="nav-right">
-      <button class="icon-btn" onclick="toggleThemeModal()" title="Сменить тему">🎨</button>
+      <button class="kbd-hint" onclick="openPalette()"><span>Поиск</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+      <button class="icon-btn" onclick="toggleThemeModal()" title="Тема">🎨</button>
       <button class="pro-badge free" id="pro-badge" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">FREE</button>
     </div>
   </div>
@@ -45,16 +48,16 @@
 
 <main>
   <header class="hero reveal" id="top">
-    <div class="hero-badge"><span class="pill">v12.0</span> Приватность нового поколения</div>
+    <div class="hero-badge"><span class="pill">v13</span> Приватность нового поколения</div>
     <h1>Приватность<br><span class="grad">без границ</span></h1>
-    <p class="lead">VPN, генеративная музыка, ИИ-ассистент, чаты, игры, погода и боты — целая цифровая вселенная прямо в браузере. Без установки. Без логов. Без компромиссов.</p>
+    <p class="lead">VPN, ИИ-ассистент, камера, терминал, музыка, игры, чаты — целая цифровая вселенная прямо в браузере. Без установки. Без логов.</p>
     <div class="hero-cta">
       <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить демо</button>
       <button class="btn btn-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Смотреть тарифы</button>
     </div>
     <div class="hero-stats">
+      <div class="hs"><b>18</b><span>приложений внутри</span></div>
       <div class="hs"><b>120+</b><span>серверов в 32 странах</span></div>
-      <div class="hs"><b>12</b><span>встроенных приложений</span></div>
       <div class="hs"><b>0</b><span>логов и трекеров</span></div>
       <div class="hs"><b>99.9%</b><span>аптайм сети</span></div>
     </div>
@@ -63,60 +66,60 @@
   <div class="marquee">
     <div class="marquee-track">
       <span>🔒 AES-256-GCM</span><span>⚡ WireGuard</span><span>🕵️ Zero-Logs</span><span>🤖 Щебень AI</span>
-      <span>🎵 Генеративная музыка</span><span>🎮 Игры</span><span>🌦 Погода</span><span>💬 E2E-чаты</span>
-      <span>🦾 Боты</span><span>💎 Тарифы</span>
+      <span>📷 Камера</span><span>💻 Терминал</span><span>🎮 Игры</span><span>🌦 Погода</span>
+      <span>💬 E2E-чаты</span><span>🦾 Боты</span><span>💎 Тарифы</span><span>🎵 Музыка</span>
       <span>🔒 AES-256-GCM</span><span>⚡ WireGuard</span><span>🕵️ Zero-Logs</span><span>🤖 Щебень AI</span>
-      <span>🎵 Генеративная музыка</span><span>🎮 Игры</span><span>🌦 Погода</span><span>💬 E2E-чаты</span>
-      <span>🦾 Боты</span><span>💎 Тарифы</span>
+      <span>📷 Камера</span><span>💻 Терминал</span><span>🎮 Игры</span><span>🌦 Погода</span>
+      <span>💬 E2E-чаты</span><span>🦾 Боты</span><span>💎 Тарифы</span><span>🎵 Музыка</span>
     </div>
   </div>
 
   <section id="features" class="section reveal">
     <div class="section-head">
       <h2>Возможности <span class="grad">Щебня</span></h2>
-      <p>Всё, что нужно для свободы, общения и развлечений — в одном месте</p>
+      <p>Всё, что нужно для свободы, общения и развлечений</p>
     </div>
     <div class="bento">
-      <div class="bento-card span3 row2">
+      <div class="bento-card span3 row2 big-vpn">
         <div class="bento-icon">🛡️</div>
         <h3>Военное шифрование</h3>
-        <p>AES-256-GCM и протокол WireGuard. Твой трафик — это гравий, который невозможно собрать обратно без ключа.</p>
+        <p>AES-256-GCM и WireGuard. Твой трафик — гравий, который невозможно собрать обратно без ключа.</p>
         <div class="bento-tags"><span>AES-256</span><span>WireGuard</span><span>Kill-Switch</span></div>
-      </div>
-      <div class="bento-card span3">
-        <div class="bento-icon">🎵</div>
-        <h3>Генеративная музыка</h3>
-        <p>8 уникальных треков с барабанами, басом и реверберацией. Настоящий синтез в реальном времени.</p>
       </div>
       <div class="bento-card span3">
         <div class="bento-icon">🤖</div>
         <h3>Щебень AI</h3>
-        <p>Ассистент отвечает на вопросы, считает примеры, подсказывает по тарифам и погоде.</p>
+        <p>Ассистент отвечает на вопросы, считает, подсказывает по тарифам и погоде.</p>
+      </div>
+      <div class="bento-card span3">
+        <div class="bento-icon">📷</div>
+        <h3>Камера и галерея</h3>
+        <p>Реальный доступ к веб-камере, съёмка фото и галерея снимков.</p>
       </div>
       <div class="bento-card span2">
         <div class="bento-icon">💬</div>
         <h3>Чаты и боты</h3>
-        <p>E2E-переписки с автоответами и пять ботов на любой случай.</p>
+        <p>E2E-переписки и пять ботов на любой случай.</p>
       </div>
       <div class="bento-card span2">
         <div class="bento-icon">🎮</div>
         <h3>Игры</h3>
-        <p>Змейка, крестики-нолики и тест реакции прямо в телефоне.</p>
+        <p>Змейка, крестики-нолики и тест реакции.</p>
       </div>
       <div class="bento-card span2">
         <div class="bento-icon">🌦️</div>
         <h3>Погода</h3>
-        <p>Прогноз на 5 дней для пяти городов с деталями по ветру и влажности.</p>
+        <p>Прогноз на 5 дней для пяти городов.</p>
       </div>
       <div class="bento-card span3">
-        <div class="bento-icon">⛶</div>
-        <h3>Планшетный режим</h3>
-        <p>Полноэкранный режим, идеально адаптированный под ПК и большие мониторы.</p>
+        <div class="bento-icon">💻</div>
+        <h3>Терминал</h3>
+        <p>Интерактивная консоль с командами и пасхалками.</p>
       </div>
       <div class="bento-card span3">
         <div class="bento-icon">🎨</div>
         <h3>Кастомизация</h3>
-        <p>4 темы, 5 обоев и 3 корпуса. Настрой всё под себя за пару секунд.</p>
+        <p>4 темы, 5 обоев и 3 корпуса. Настрой всё под себя.</p>
       </div>
     </div>
   </section>
@@ -124,7 +127,7 @@
   <section id="phone" class="section reveal">
     <div class="section-head">
       <h2>Попробуй <span class="grad">ЩебеньPhone</span></h2>
-      <p>12 приложений внутри. Нажми ⛶ — полноэкранный режим работает и на ПК.</p>
+      <p>18 приложений. Нажми ⛶ — полноэкранный режим работает и на ПК. Ctrl+K — командная палитра.</p>
     </div>
 
     <div class="phone-container">
@@ -183,10 +186,8 @@
         <div class="price-head"><span class="price-icon">🪨</span><span class="price-name">Free</span></div>
         <div class="price"><b>0 ₽</b><span>/мес</span></div>
         <ul>
-          <li>10 серверов</li>
-          <li>Музыка и игры</li>
-          <li>Базовый Щебень AI</li>
-          <li>1 устройство</li>
+          <li>10 серверов</li><li>Музыка и игры</li>
+          <li>Базовый AI</li><li>1 устройство</li>
         </ul>
         <button class="btn btn-ghost full" onclick="choosePlan('free')">Базовый план</button>
       </div>
@@ -195,10 +196,8 @@
         <div class="price-head"><span class="price-icon">👑</span><span class="price-name">Pro</span></div>
         <div class="price"><b>299 ₽</b><span>/мес</span></div>
         <ul>
-          <li>120+ серверов</li>
-          <li>AI без ограничений</li>
-          <li>Все чаты и боты</li>
-          <li>5 устройств</li>
+          <li>120+ серверов</li><li>AI без ограничений</li>
+          <li>Все чаты и боты</li><li>5 устройств</li>
           <li>Приоритетная поддержка</li>
         </ul>
         <button class="btn btn-primary full" onclick="choosePlan('pro')">Активировать PRO</button>
@@ -207,47 +206,61 @@
         <div class="price-head"><span class="price-icon">💎</span><span class="price-name">Ultra</span></div>
         <div class="price"><b>699 ₽</b><span>/мес</span></div>
         <ul>
-          <li>Всё из Pro</li>
-          <li>Выделенные серверы</li>
-          <li>Кастомные конфиги</li>
-          <li>10 устройств</li>
-          <li>Ранний доступ к фичам</li>
+          <li>Всё из Pro</li><li>Выделенные серверы</li>
+          <li>Кастомные конфиги</li><li>10 устройств</li>
+          <li>Ранний доступ</li>
         </ul>
         <button class="btn btn-ghost full" onclick="choosePlan('ultra')">Активировать ULTRA</button>
       </div>
     </div>
   </section>
 
-  <section id="docs" class="section reveal">
+  <section id="reviews" class="section reveal">
     <div class="section-head">
-      <h2>Документация</h2>
-      <p>Коротко о том, как всё устроено</p>
+      <h2>Отзывы <span class="grad">пользователей</span></h2>
+      <p>Что говорят те, кто уже попробовал</p>
     </div>
-    <div class="docs-layout">
-      <aside class="docs-sidebar">
-        <button class="doc-btn active" onclick="switchDoc('intro', this)">Введение</button>
-        <button class="doc-btn" onclick="switchDoc('audio', this)">Звук и музыка</button>
-        <button class="doc-btn" onclick="switchDoc('security', this)">Безопасность</button>
-        <button class="doc-btn" onclick="switchDoc('apps', this)">Приложения</button>
-      </aside>
-      <div class="docs-content">
-        <div class="doc-art active" id="doc-intro">
-          <h2>Что такое Щебень?</h2>
-          <p>Это концепт цифровой экосистемы, работающей прямо в браузере. Внутри: VPN, ИИ-ассистент, чаты с ботами, игры, калькулятор, сейф паролей, спидтест и генеративный музыкальный плеер.</p>
-          <div class="callout">Нажми ⛶ под телефоном, чтобы открыть планшетный режим. На ПК устройство корректно центрируется и закрывается по Esc.</div>
-        </div>
-        <div class="doc-art" id="doc-audio">
-          <h2>Звуковой движок</h2>
-          <p>Мы используем Web Audio API с кастомными фильтрами (Lowpass, Delay) и анализом спектра для визуализатора. Треки генерируются процедурно: барабаны, бас и арпеджио.</p>
-        </div>
-        <div class="doc-art" id="doc-security">
-          <h2>Безопасность</h2>
-          <p>AES-256-GCM, WireGuard и политика Zero-Logs. Пароли в сейфе генерируются через crypto.getRandomValues. Твои данные не сохраняются на серверах.</p>
-        </div>
-        <div class="doc-art" id="doc-apps">
-          <h2>Приложения</h2>
-          <p>VPN, Музыка, Погода, Чаты, AI, Боты, Игры, Калькулятор, Заметки, Сейф, Спидтест и Настройки — всё работает автономно внутри страницы.</p>
-        </div>
+    <div class="reviews">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p>«Внутри реально целая ОС. Терминал и матрица — просто топ. Пинг минимальный, оформление космос.»</p>
+        <div class="review-author"><span class="ra">АК</span><div><b>Алексей К.</b><small>Разработчик</small></div></div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p>«Камера прямо в браузере — я в шоке. Плюс ИИ и чаты, всё работает без установки. Шикарно!»</p>
+        <div class="review-author"><span class="ra">МП</span><div><b>Мария П.</b><small>Дизайнер</small></div></div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p>«Наконец-то VPN-сервис, который не выглядит как скучный корпоративный сайт. Просто пушка 🔥»</p>
+        <div class="review-author"><span class="ra">ДС</span><div><b>Дмитрий С.</b><small>Маркетолог</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section reveal">
+    <div class="section-head">
+      <h2>Частые <span class="grad">вопросы</span></h2>
+      <p>Коротко о главном</p>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item"><summary>Это настоящий VPN?</summary><p>Это демо-концепт с рабочим интерфейсом. Соединение имитируется для демонстрации функциональности.</p></details>
+      <details class="faq-item"><summary>Данные сохраняются?</summary><p>Всё хранится локально в браузере (localStorage). Мы ничего не отправляем на сервер.</p></details>
+      <details class="faq-item"><summary>Камера реально работает?</summary><p>Да, приложение «Камера» использует getUserMedia с твоего разрешения. Снимки сохраняются локально.</p></details>
+      <details class="faq-item"><summary>Что умеет Щебень AI?</summary><p>Считает примеры, отвечает про VPN, тарифы, погоду, рассказывает шутки. Работает офлайн.</p></details>
+      <details class="faq-item"><summary>Что такое Ctrl+K?</summary><p>Командная палитра — быстрый переход к любому приложению или разделу сайта.</p></details>
+      <details class="faq-item"><summary>Как развернуть телефон на весь экран?</summary><p>Нажми кнопку ⛶ под устройством или комбинацию Esc для выхода. На ПК режим корректно центрируется.</p></details>
+    </div>
+  </section>
+
+  <section class="section reveal cta-section">
+    <div class="cta-box">
+      <h2>Готов попробовать?</h2>
+      <p>Открой демо и оцени все 18 приложений прямо сейчас</p>
+      <div class="hero-cta" style="margin-bottom:0">
+        <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить</button>
+        <button class="btn btn-ghost" onclick="openPalette()">Открыть поиск (Ctrl+K)</button>
       </div>
     </div>
   </section>
@@ -260,7 +273,7 @@
       <p>Приватность без границ. Дроби пакеты, кроши файрволы и слушай музыку.</p>
     </div>
     <div><h4>Продукт</h4><a href="#features">Возможности</a><a href="#phone">Устройство</a><a href="#pricing">Тарифы</a></div>
-    <div><h4>Ресурсы</h4><a href="#docs">Документация</a><a href="#docs">Безопасность</a><a href="#phone">Приложения</a></div>
+    <div><h4>Ресурсы</h4><a href="#faq">FAQ</a><a href="#reviews">Отзывы</a><a href="#phone">Приложения</a></div>
     <div><h4>Связь</h4><a href="#phone">Чаты</a><a href="#phone">Боты</a><a href="#pricing">Поддержка</a></div>
   </div>
   <div class="footer-btm">© 2026 ЩЕБЕНЬ VPN · Все права защищены</div>
@@ -276,6 +289,17 @@
       <button onclick="setTheme('ice')" style="background:linear-gradient(135deg,#38bdf8,#a78bfa)" title="Ice"></button>
     </div>
     <button class="btn btn-ghost" onclick="toggleThemeModal(false)">Закрыть</button>
+  </div>
+</div>
+
+<div class="palette-overlay" id="palette-overlay" onclick="if(event.target===this)closePalette()">
+  <div class="palette-box">
+    <div class="palette-search">
+      <span class="ps-ico">🔍</span>
+      <input id="palette-input" placeholder="Найти приложение, раздел..." autocomplete="off">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="palette-list" id="palette-list"></div>
   </div>
 </div>
 
