@@ -476,3 +476,30 @@ function closeApp() {
   state.currentApp = null;
   $('#app-screen').classList.remove('active');
 }
+
+
+/* ===== SCHEBEN SELF-BOOT (auto) ===== */
+(function () {
+  function schebenBoot() {
+    try { if (typeof renderHome === "function") renderHome(); }
+    catch (e) { console.error("[scheben] renderHome error:", e); }
+    try { if (typeof updateSettingsUI === "function") updateSettingsUI(); }
+    catch (e) {}
+    try { if (typeof applyTheme === "function") applyTheme(); }
+    catch (e) {}
+    try {
+      var el = document.getElementById("app-pages");
+      if (el && !el.children.length) {
+        console.warn(
+          "[scheben] #app-pages is empty. Проверь: 1) в index.html есть <div id=\"app-pages\"></div>; " +
+          "2) в Network все скрипты загружены; 3) в Console нет других ошибок выше."
+        );
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", schebenBoot);
+  } else {
+    schebenBoot();
+  }
+})();

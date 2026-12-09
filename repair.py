@@ -1,339 +1,185 @@
 #!/usr/bin/env python3
-# fix_scheben.py — автоисправление Scheben OS
-# Запускать из корневой папки проекта (где index.html, app.js, apps.js, audio.js)
-# Делает резервные копии *.bak перед изменениями.
+# fix_scheben.py — Scheben OS Fixer v2
+# Положи рядом с index.html / apps.js / app.js / audio.js
 
-import os
 import re
-import sys
 import shutil
 from pathlib import Path
 
-BACKUP_EXT = ".bak"
+
+def find(name):
+    p = Path(name)
+    return p if p.exists() else None
 
 
-def find_file(names):
-    for name in names:
-        p = Path(name)
-        if p.exists():
-            return p
-    return None
+def read(p):
+    return p.read_text(encoding="utf-8")
 
 
-def read_file(path):
-    with open(path, "r", encoding="utf-8", newline="") as fp:
-        return fp.read()
+def write(p, c):
+    p.write_text(c, encoding="utf-8")
 
 
-def write_file(path, content):
-    with open(path, "w", encoding="utf-8", newline="") as fp:
-        fp.write(content)
+def backup(p):
+    shutil.copy2(p, str(p) + ".bak")
 
 
-def backup(path):
-    dst = str(path) + BACKUP_EXT
-    shutil.copy2(path, dst)
-    return dst
+SCRIPT_RE = re.compile(r"<script\b([^>]*)>\s*</script>", re.IGNORECASE | re.DOTALL)
+SRC_RE = re.compile(r"""src\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
+ID_RE = re.compile(r"""id\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 
 
-def replace_function(content, func_name, new_func_code):
-    """Заменяет function func_name(...) { ... } с учётом баланса скобок."""
-    pattern = re.compile(r"function\s+" + re.escape(func_name) + r"\s*\([^)]*\)\s*\{")
-    match = pattern.search(content)
-    if not match:
-        return content, False
-
-    start = match.start()
-    i = match.end()
-    depth = 1
-    in_str = None
-    while i < len(content) and depth > 0:
-        ch = content[i]
-        if in_str:
-            if ch == "\\":
-                i += 2
-                continue
-            if ch == in_str:
-                in_str = None
-        else:
-            if ch in ("'", '"', "`"):
-                in_str = ch
-            elif ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-        i += 1
-
-    if depth != 0:
-        return content, False
-
-    return content[:start] + new_func_code + content[i:], True
+def find_scripts(html):
+    out = []
+    for m in SCRIPT_RE.finditer(html):
+        attrs = m.group(1)
+        src_m = SRC_RE.search(attrs)
+        if not src_m:
+            continue
+        src = src_m.group(1).split("?")[0].split("#")[0]
+        out.append({
+            "tag": m.group(0),
+            "start": m.start(),
+            "end": m.end(),
+            "attrs": attrs,
+            "src": src,
+            "base": Path(src).name.lower(),
+        })
+    return out
 
 
-# ---------- index.html ----------
+def reorder_html(html):
+    wanted = ["audio.js", "apps.js", "app.js"]
+    notes = []
 
-def fix_index_html():
-    path = find_file(["index.html", "Index.html", "INDEX.HTML"])
-    if not path:
-        return "index.html не найден — пропущено"
+    entries = find_scripts(html)
+    by_base = {}
+    for e in entries:
+        if e["base"] in wanted and e["base"] not in by_base:
+            by_base[e["base"]] = e
 
-    content = read_file(path)
-    original = content
-
-    script_re = re.compile(
-        r'<script\s+src=["\']([^"\']+)["\'][^>]*>\s*</script>',
-        re.IGNORECASE,
-    )
-
-    audio_tag = apps_tag = app_tag = None
-    audio_pos = apps_pos = app_pos = None
-
-    for m in script_re.finditer(content):
-        src = m.group(1)
-        base = Path(src).name.lower()
-        if base == "audio.js":
-            audio_tag, audio_pos = m.group(0), m.start()
-        elif base == "apps.js":
-            apps_tag, apps_pos = m.group(0), m.start()
-        elif base == "app.js":
-            app_tag, app_pos = m.group(0), m.start()
-
-    missing = []
-    if not audio_tag:
-        missing.append("audio.js")
-    if not apps_tag:
-        missing.append("apps.js")
-    if not app_tag:
-        missing.append("app.js")
+    missing = [w for w in wanted if w not in by_base]
     if missing:
-        return "index.html: не найдены теги <script> для " + ", ".join(missing)
+        close = html.rfind("</body>")
+        if close == -1:
+            close = len(html)
+        add = "".join(f'\n<script src="{w}"></script>' for w in missing)
+        html = html[:close] + add + html[close:]
+        notes.append(f"добавлены отсутствующие: {', '.join(missing)}")
+        entries = find_scripts(html)
+        by_base = {}
+        for e in entries:
+            if e["base"] in wanted and e["base"] not in by_base:
+                by_base[e["base"]] = e
+        if any(w not in by_base for w in wanted):
+            return html, "не удалось добавить все скрипты"
 
-    positions = [("audio", audio_pos), ("apps", apps_pos), ("app", app_pos)]
-    positions.sort(key=lambda x: x[1])
-    current_order = [p[0] for p in positions]
+    ordered = sorted(wanted, key=lambda w: by_base[w]["start"])
+    if ordered == wanted:
+        notes.append("порядок уже правильный (audio → apps → app)")
+        return html, "; ".join(notes)
 
-    if current_order == ["audio", "apps", "app"]:
-        return "index.html: порядок скриптов уже правильный (audio → apps → app)"
+    first_pos = min(by_base[w]["start"] for w in wanted)
 
-    first_pos = min(audio_pos, apps_pos, app_pos)
+    to_remove = sorted([by_base[w] for w in wanted], key=lambda x: x["start"], reverse=True)
+    for e in to_remove:
+        html = html[:e["start"]] + html[e["end"]:]
 
-    removal = sorted(
-        [(audio_pos, audio_tag), (apps_pos, apps_tag), (app_pos, app_tag)],
-        key=lambda x: x[0],
-        reverse=True,
-    )
-    for pos, tag in removal:
-        content = content[:pos] + content[pos + len(tag):]
+    block = ""
+    for w in wanted:
+        attrs = by_base[w]["attrs"].strip()
+        block += (f"<script {attrs}></script>\n" if attrs else f'<script src="{w}"></script>\n')
 
-    new_block = audio_tag + "\n" + apps_tag + "\n" + app_tag
-    content = content[:first_pos] + new_block + content[first_pos:]
-
-    if content != original:
-        backup(path)
-        write_file(path, content)
-        return "index.html: порядок был {} → стал audio → apps → app".format(
-            " → ".join(current_order)
-        )
-    return "index.html: без изменений"
+    html = html[:first_pos] + block + html[first_pos:]
+    notes.append(f"порядок был {' → '.join(ordered)} → стал audio → apps → app")
+    return html, "; ".join(notes)
 
 
-# ---------- app.js ----------
+def check_containers(html):
+    ids = set()
+    for m in ID_RE.finditer(html):
+        ids.add(m.group(1))
+    required = ["app-pages", "page-dots", "phone-dock", "phone-screen"]
+    return [r for r in required if r not in ids]
 
-NEW_BOOT = """function boot() {
-  if (typeof renderHome !== 'function' || typeof state === 'undefined') {
-    setTimeout(boot, 30);
-    return;
+
+SELF_BOOT = """
+
+/* ===== SCHEBEN SELF-BOOT (auto) ===== */
+(function () {
+  function schebenBoot() {
+    try { if (typeof renderHome === "function") renderHome(); }
+    catch (e) { console.error("[scheben] renderHome error:", e); }
+    try { if (typeof updateSettingsUI === "function") updateSettingsUI(); }
+    catch (e) {}
+    try { if (typeof applyTheme === "function") applyTheme(); }
+    catch (e) {}
+    try {
+      var el = document.getElementById("app-pages");
+      if (el && !el.children.length) {
+        console.warn(
+          "[scheben] #app-pages is empty. Проверь: 1) в index.html есть <div id=\\"app-pages\\"></div>; " +
+          "2) в Network все скрипты загружены; 3) в Console нет других ошибок выше."
+        );
+      }
+    } catch (e) {}
   }
-  applyTheme();
-  renderHome();
-  updateSettingsUI();
-}
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', boot);
-} else {
-  boot();
-}"""
-
-NEW_APPLY_WALLPAPER = """function applyWallpaper() {
-  const scr = $('#phone-screen');
-  if (!scr) return;
-  cancelAnimationFrame(wallpaperRaf);
-  wallpaperRaf = 0;
-  scr.querySelectorAll('.wallpaper-layer, .wallpaper-canvas').forEach(el => el.remove());
-  const wpId = state.wallpaper || 'wall-1';
-  const cssClass = String(wpId).startsWith('wall-') ? wpId : 'wall-' + wpId;
-  scr.className = 'phone-screen ' + cssClass;
-  const wp = WALLPAPERS.find(w => w.id === wpId);
-  if (!wp) return;
-  if (wp.type === 'css') {
-    const layer = document.createElement('div');
-    layer.className = 'wallpaper-layer';
-    scr.prepend(layer);
-  } else if (wp.type === 'canvas') {
-    const canvas = document.createElement('canvas');
-    canvas.className = 'wallpaper-canvas';
-    scr.prepend(canvas);
-    startCanvasWallpaper(canvas, wp.id);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", schebenBoot);
+  } else {
+    schebenBoot();
   }
-}"""
+})();
+"""
 
 
-def fix_app_js():
-    path = find_file(["app.js"])
-    if not path:
-        return "app.js не найден — пропущено"
+def ensure_self_boot(apps_path):
+    content = read(apps_path)
+    if "SCHEBEN SELF-BOOT" in content:
+        return "уже есть"
+    backup(apps_path)
+    write(apps_path, content + SELF_BOOT)
+    return "добавлена"
 
-    content = read_file(path)
-    original = content
-    changed = []
-
-    # --- boot() ---
-    if "DOMContentLoaded" in content and "typeof renderHome !== 'function'" in content:
-        pass  # уже пропатчен
-    else:
-        old_boot_pattern = re.compile(
-            r"function\s+boot\s*\(\s*\)\s*\{\s*applyTheme\(\);\s*renderHome\(\);\s*updateSettingsUI\(\);\s*\}\s*boot\(\)\s*;?",
-            re.MULTILINE,
-        )
-        if old_boot_pattern.search(content):
-            content = old_boot_pattern.sub(NEW_BOOT, content, count=1)
-            changed.append("boot()")
-        else:
-            content2, ok = replace_function(content, "boot", NEW_BOOT)
-            if ok and content2 != content:
-                content = content2
-                changed.append("boot()")
-
-    # --- applyWallpaper() ---
-    if "const wpId = state.wallpaper" in content and "const cssClass = String(wpId)" in content:
-        pass  # уже пропатчен
-    else:
-        if "scr.className = 'phone-screen ' + (state.wallpaper || 'wall-1');" in content:
-            content = content.replace(
-                "scr.className = 'phone-screen ' + (state.wallpaper || 'wall-1');",
-                "const wpId = state.wallpaper || 'wall-1';\n"
-                "  const cssClass = String(wpId).startsWith('wall-') ? wpId : 'wall-' + wpId;\n"
-                "  scr.className = 'phone-screen ' + cssClass;",
-                1,
-            )
-            content = content.replace(
-                "const wp = WALLPAPERS.find(w => w.id === state.wallpaper);",
-                "const wp = WALLPAPERS.find(w => w.id === wpId);",
-                1,
-            )
-            if content != original:
-                changed.append("applyWallpaper() (inline patch)")
-        else:
-            content2, ok = replace_function(content, "applyWallpaper", NEW_APPLY_WALLPAPER)
-            if ok and content2 != content:
-                content = content2
-                changed.append("applyWallpaper()")
-
-    if content != original:
-        backup(path)
-        write_file(path, content)
-        return "app.js: " + ", ".join(changed)
-    return "app.js: без изменений"
-
-
-# ---------- apps.js ----------
-
-MIGRATION_BLOCK = """
-
-if (typeof state.wallpaper === 'number') state.wallpaper = 'wall-' + state.wallpaper;
-if (!state.wallpaper) state.wallpaper = 'wall-1';
-if (!state.iconSize) state.iconSize = 'normal';"""
-
-
-def fix_apps_js():
-    path = find_file(["apps.js"])
-    if not path:
-        return "apps.js не найден — пропущено"
-
-    content = read_file(path)
-    original = content
-
-    if "if (typeof state.wallpaper === 'number')" in content:
-        return "apps.js: миграция состояния уже есть"
-
-    marker = "Object.assign(state, saved);"
-    pos = content.find(marker)
-    if pos == -1:
-        return "apps.js: не найден Object.assign(state, saved); — пропущено"
-
-    tail = content[pos:]
-    catch_match = re.search(r"\}\s*catch\s*\([^)]*\)\s*\{", tail)
-    if not catch_match:
-        return "apps.js: не найден catch-блок после Object.assign"
-
-    brace_start = catch_match.end()
-    depth = 1
-    i = brace_start
-    in_str = None
-    while i < len(tail) and depth > 0:
-        ch = tail[i]
-        if in_str:
-            if ch == "\\":
-                i += 2
-                continue
-            if ch == in_str:
-                in_str = None
-        else:
-            if ch in ("'", '"', "`"):
-                in_str = ch
-            elif ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-        i += 1
-
-    if depth != 0:
-        return "apps.js: не удалось найти конец catch-блока"
-
-    insert_pos = pos + i
-    content = content[:insert_pos] + MIGRATION_BLOCK + content[insert_pos:]
-
-    backup(path)
-    write_file(path, content)
-    return "apps.js: добавлена миграция состояния (wallpaper/iconSize)"
-
-
-# ---------- main ----------
 
 def main():
-    here = Path(__file__).resolve().parent
-    os.chdir(here)
+    print("=" * 64)
+    print(" Scheben OS Fixer v2")
+    print("=" * 64)
 
-    print("=" * 62)
-    print(" Scheben OS Fixer")
-    print(" Рабочая папка:", here)
-    print("=" * 62)
+    html = find("index.html")
+    apps = find("apps.js")
 
-    results = []
-    print("\n[1/3] index.html")
-    results.append(fix_index_html())
-    print("   ", results[-1])
-
-    print("\n[2/3] app.js")
-    results.append(fix_app_js())
-    print("   ", results[-1])
-
-    print("\n[3/3] apps.js")
-    results.append(fix_apps_js())
-    print("   ", results[-1])
-
-    print("\n" + "=" * 62)
-    if any("без изменений" not in r and "уже" not in r and "не найден" not in r
-           and "не удалось" not in r and "пропущено" not in r for r in results):
-        print(" Готово. Резервные копии сохранены как *.bak")
+    if html:
+        original = read(html)
+        new_html, msg = reorder_html(original)
+        print(f"\n[index.html] {msg}")
+        if new_html != original:
+            backup(html)
+            write(html, new_html)
+            print("  резервная копия: index.html.bak")
+        missing = check_containers(new_html)
+        if missing:
+            print("  ВНИМАНИЕ: в HTML нет контейнеров:")
+            for m in missing:
+                print(f"     <div id=\"{m}\"></div>")
+            print("  Без них renderHome() молча выйдет и ничего не покажет.")
     else:
-        print(" Изменений не потребовалось (или файлы не найдены).")
-    print("=" * 62)
+        print("[index.html] НЕ НАЙДЕН — положи скрипт рядом с index.html")
+
+    if apps:
+        msg = ensure_self_boot(apps)
+        print(f"\n[apps.js] самозагрузка: {msg}")
+        if msg == "добавлена":
+            print("  резервная копия: apps.js.bak")
+    else:
+        print("[apps.js] НЕ НАЙДЕН")
+
+    print("\n" + "=" * 64)
+    print(" Готово. Открой DevTools (F12) → Console и перезагрузи страницу.")
+    print(" Если приложения не появились — скинь, что в Console.")
+    print("=" * 64)
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as e:
-        print("\nОШИБКА:", e, file=sys.stderr)
-        sys.exit(1)
+    main()
