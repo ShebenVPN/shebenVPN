@@ -4,23 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Щебень VPN — Приватность без границ</title>
-<meta name="description" content="VPN, ИИ, музыка, игры, камера, терминал — целая вселенная в браузере.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-theme="violet">
-
 <div class="scroll-progress" id="scroll-progress"></div>
 <div class="cur-dot" id="cur-dot"></div>
 <div class="cur-ring" id="cur-ring"></div>
 
 <div class="bg-aurora" aria-hidden="true">
-  <div class="blob b1"></div>
-  <div class="blob b2"></div>
-  <div class="blob b3"></div>
-  <div class="blob b4"></div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
 </div>
 <div class="bg-grid" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
@@ -48,16 +43,16 @@
 
 <main>
   <header class="hero reveal" id="top">
-    <div class="hero-badge"><span class="pill">v13</span> Приватность нового поколения</div>
+    <div class="hero-badge"><span class="pill">v14</span> Приватность нового поколения</div>
     <h1>Приватность<br><span class="grad">без границ</span></h1>
-    <p class="lead">VPN, ИИ-ассистент, камера, терминал, музыка, игры, чаты — целая цифровая вселенная прямо в браузере. Без установки. Без логов.</p>
+    <p class="lead">VPN, студийный синтезатор, драм-машина, ИИ, камера, диктофон, терминал и 12 генеративных треков — целая студия и целая ОС прямо в браузере.</p>
     <div class="hero-cta">
       <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить демо</button>
       <button class="btn btn-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Смотреть тарифы</button>
     </div>
     <div class="hero-stats">
-      <div class="hs"><b>18</b><span>приложений внутри</span></div>
-      <div class="hs"><b>120+</b><span>серверов в 32 странах</span></div>
+      <div class="hs"><b>25</b><span>приложений внутри</span></div>
+      <div class="hs"><b>12</b><span>треков в студии</span></div>
       <div class="hs"><b>0</b><span>логов и трекеров</span></div>
       <div class="hs"><b>99.9%</b><span>аптайм сети</span></div>
     </div>
@@ -65,19 +60,19 @@
 
   <div class="marquee">
     <div class="marquee-track">
-      <span>🔒 AES-256-GCM</span><span>⚡ WireGuard</span><span>🕵️ Zero-Logs</span><span>🤖 Щебень AI</span>
-      <span>📷 Камера</span><span>💻 Терминал</span><span>🎮 Игры</span><span>🌦 Погода</span>
-      <span>💬 E2E-чаты</span><span>🦾 Боты</span><span>💎 Тарифы</span><span>🎵 Музыка</span>
-      <span>🔒 AES-256-GCM</span><span>⚡ WireGuard</span><span>🕵️ Zero-Logs</span><span>🤖 Щебень AI</span>
-      <span>📷 Камера</span><span>💻 Терминал</span><span>🎮 Игры</span><span>🌦 Погода</span>
-      <span>💬 E2E-чаты</span><span>🦾 Боты</span><span>💎 Тарифы</span><span>🎵 Музыка</span>
+      <span>🎹 Синтезатор</span><span>🥁 Драм-машина</span><span>🎵 12 треков</span><span>🎙️ Диктофон</span>
+      <span>📷 Камера</span><span>💻 Терминал</span><span>🤖 AI</span><span>🎮 2048</span>
+      <span>🔒 AES-256</span><span>⚡ WireGuard</span><span>🌦 Погода</span><span>💬 E2E</span>
+      <span>🎹 Синтезатор</span><span>🥁 Драм-машина</span><span>🎵 12 треков</span><span>🎙️ Диктофон</span>
+      <span>📷 Камера</span><span>💻 Терминал</span><span>🤖 AI</span><span>🎮 2048</span>
+      <span>🔒 AES-256</span><span>⚡ WireGuard</span><span>🌦 Погода</span><span>💬 E2E</span>
     </div>
   </div>
 
   <section id="features" class="section reveal">
     <div class="section-head">
       <h2>Возможности <span class="grad">Щебня</span></h2>
-      <p>Всё, что нужно для свободы, общения и развлечений</p>
+      <p>Целая студия и целая ОС в одном месте</p>
     </div>
     <div class="bento">
       <div class="bento-card span3 row2 big-vpn">
@@ -86,63 +81,40 @@
         <p>AES-256-GCM и WireGuard. Твой трафик — гравий, который невозможно собрать обратно без ключа.</p>
         <div class="bento-tags"><span>AES-256</span><span>WireGuard</span><span>Kill-Switch</span></div>
       </div>
+      <div class="bento-card span3 big-music">
+        <div class="bento-icon">🎹</div>
+        <h3>Музыкальная студия</h3>
+        <p>12 треков с ревербом, дилеем и компрессором. Плюс синтезатор, драм-машина и радио.</p>
+        <div class="bento-tags"><span>Reverb</span><span>Compressor</span><span>Arps</span></div>
+      </div>
       <div class="bento-card span3">
         <div class="bento-icon">🤖</div>
         <h3>Щебень AI</h3>
-        <p>Ассистент отвечает на вопросы, считает, подсказывает по тарифам и погоде.</p>
+        <p>Ассистент считает, рассказывает про тарифы, погоду, музыку и игры.</p>
       </div>
-      <div class="bento-card span3">
-        <div class="bento-icon">📷</div>
-        <h3>Камера и галерея</h3>
-        <p>Реальный доступ к веб-камере, съёмка фото и галерея снимков.</p>
-      </div>
-      <div class="bento-card span2">
-        <div class="bento-icon">💬</div>
-        <h3>Чаты и боты</h3>
-        <p>E2E-переписки и пять ботов на любой случай.</p>
-      </div>
-      <div class="bento-card span2">
-        <div class="bento-icon">🎮</div>
-        <h3>Игры</h3>
-        <p>Змейка, крестики-нолики и тест реакции.</p>
-      </div>
-      <div class="bento-card span2">
-        <div class="bento-icon">🌦️</div>
-        <h3>Погода</h3>
-        <p>Прогноз на 5 дней для пяти городов.</p>
-      </div>
-      <div class="bento-card span3">
-        <div class="bento-icon">💻</div>
-        <h3>Терминал</h3>
-        <p>Интерактивная консоль с командами и пасхалками.</p>
-      </div>
-      <div class="bento-card span3">
-        <div class="bento-icon">🎨</div>
-        <h3>Кастомизация</h3>
-        <p>4 темы, 5 обоев и 3 корпуса. Настрой всё под себя.</p>
-      </div>
+      <div class="bento-card span2"><div class="bento-icon">📷</div><h3>Камера</h3><p>Реальный доступ к веб-каме.</p></div>
+      <div class="bento-card span2"><div class="bento-icon">🎮</div><h3>Игры</h3><p>Змейка, 2048, крестики и реакция.</p></div>
+      <div class="bento-card span2"><div class="bento-icon">🎨</div><h3>Рисовалка</h3><p>Рисуй прямо в телефоне.</p></div>
+      <div class="bento-card span3"><div class="bento-icon">💻</div><h3>Терминал</h3><p>Интерактивная консоль с командами.</p></div>
+      <div class="bento-card span3"><div class="bento-icon">🧘</div><h3>Дыхание</h3><p>Техника 4-7-8 с анимацией.</p></div>
     </div>
   </section>
 
   <section id="phone" class="section reveal">
     <div class="section-head">
       <h2>Попробуй <span class="grad">ЩебеньPhone</span></h2>
-      <p>18 приложений. Нажми ⛶ — полноэкранный режим работает и на ПК. Ctrl+K — командная палитра.</p>
+      <p>25 приложений. ⛶ — планшет, Ctrl+K — поиск, Esc — закрыть.</p>
     </div>
-
     <div class="phone-container">
-      <div class="phone-glow" aria-hidden="true"></div>
+      <div class="phone-glow"></div>
       <div class="phone-wrap" id="phone-wrap">
-
         <div class="phone-device" id="phone-device">
           <div class="phone-screen wall-1" id="phone-screen">
-
             <div class="status-bar">
               <span id="phone-time">09:41</span>
+              <div class="dynamic-island"><div class="di-pill"><span class="di-dot"></span></div></div>
               <div class="status-icons"><span>📶</span><span>🛜</span><span>🔋</span></div>
             </div>
-            <div class="notch"></div>
-
             <div class="home-screen" id="home-screen">
               <div class="phone-home-clock" id="phone-home-clock">09:41</div>
               <div class="phone-home-date" id="phone-home-date">Пятница, 12 мая</div>
@@ -150,7 +122,6 @@
               <div class="dock" id="phone-dock"></div>
               <div class="home-indicator"></div>
             </div>
-
             <div class="app-screen" id="app-screen">
               <div class="app-screen-header">
                 <button class="back-btn" onclick="closeApp()">←</button>
@@ -158,109 +129,73 @@
               </div>
               <div class="app-screen-content" id="app-content"></div>
             </div>
-
           </div>
         </div>
-
         <button class="fs-close" onclick="toggleFullscreen(false)" title="Закрыть">✕</button>
-
         <div class="phone-controls" id="phone-controls">
-          <button onclick="toggleFullscreen()" id="fs-btn" title="Планшетный режим">⛶</button>
+          <button onclick="toggleFullscreen()" id="fs-btn" title="Планшет">⛶</button>
           <button onclick="cycleWallpaper()" title="Обои">🖼️</button>
           <button onclick="cycleCase()" title="Корпус">📱</button>
           <div class="divider"></div>
           <button onclick="toggleThemeModal()" title="Тема">🎨</button>
         </div>
-
       </div>
     </div>
   </section>
 
   <section id="pricing" class="section reveal">
-    <div class="section-head">
-      <h2>Тарифы <span class="grad">Щебня</span></h2>
-      <p>Начни бесплатно — прокачайся, когда захочешь больше</p>
-    </div>
+    <div class="section-head"><h2>Тарифы <span class="grad">Щебня</span></h2><p>Начни бесплатно</p></div>
     <div class="pricing">
       <div class="price-card">
         <div class="price-head"><span class="price-icon">🪨</span><span class="price-name">Free</span></div>
         <div class="price"><b>0 ₽</b><span>/мес</span></div>
-        <ul>
-          <li>10 серверов</li><li>Музыка и игры</li>
-          <li>Базовый AI</li><li>1 устройство</li>
-        </ul>
-        <button class="btn btn-ghost full" onclick="choosePlan('free')">Базовый план</button>
+        <ul><li>10 серверов</li><li>Музыка и игры</li><li>Базовый AI</li><li>1 устройство</li></ul>
+        <button class="btn btn-ghost full" onclick="choosePlan('free')">Базовый</button>
       </div>
       <div class="price-card popular">
         <span class="price-badge">Популярный</span>
         <div class="price-head"><span class="price-icon">👑</span><span class="price-name">Pro</span></div>
         <div class="price"><b>299 ₽</b><span>/мес</span></div>
-        <ul>
-          <li>120+ серверов</li><li>AI без ограничений</li>
-          <li>Все чаты и боты</li><li>5 устройств</li>
-          <li>Приоритетная поддержка</li>
-        </ul>
+        <ul><li>120+ серверов</li><li>AI без ограничений</li><li>Все чаты и боты</li><li>5 устройств</li></ul>
         <button class="btn btn-primary full" onclick="choosePlan('pro')">Активировать PRO</button>
       </div>
       <div class="price-card">
         <div class="price-head"><span class="price-icon">💎</span><span class="price-name">Ultra</span></div>
         <div class="price"><b>699 ₽</b><span>/мес</span></div>
-        <ul>
-          <li>Всё из Pro</li><li>Выделенные серверы</li>
-          <li>Кастомные конфиги</li><li>10 устройств</li>
-          <li>Ранний доступ</li>
-        </ul>
+        <ul><li>Всё из Pro</li><li>Выделенные серверы</li><li>10 устройств</li><li>Ранний доступ</li></ul>
         <button class="btn btn-ghost full" onclick="choosePlan('ultra')">Активировать ULTRA</button>
       </div>
     </div>
   </section>
 
   <section id="reviews" class="section reveal">
-    <div class="section-head">
-      <h2>Отзывы <span class="grad">пользователей</span></h2>
-      <p>Что говорят те, кто уже попробовал</p>
-    </div>
+    <div class="section-head"><h2>Отзывы <span class="grad">пользователей</span></h2></div>
     <div class="reviews">
-      <div class="review-card">
-        <div class="review-stars">★★★★★</div>
-        <p>«Внутри реально целая ОС. Терминал и матрица — просто топ. Пинг минимальный, оформление космос.»</p>
-        <div class="review-author"><span class="ra">АК</span><div><b>Алексей К.</b><small>Разработчик</small></div></div>
-      </div>
-      <div class="review-card">
-        <div class="review-stars">★★★★★</div>
-        <p>«Камера прямо в браузере — я в шоке. Плюс ИИ и чаты, всё работает без установки. Шикарно!»</p>
-        <div class="review-author"><span class="ra">МП</span><div><b>Мария П.</b><small>Дизайнер</small></div></div>
-      </div>
-      <div class="review-card">
-        <div class="review-stars">★★★★★</div>
-        <p>«Наконец-то VPN-сервис, который не выглядит как скучный корпоративный сайт. Просто пушка 🔥»</p>
-        <div class="review-author"><span class="ra">ДС</span><div><b>Дмитрий С.</b><small>Маркетолог</small></div></div>
-      </div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«12 треков с ревербом — я будто в Ableton попал. Синтезатор вообще огонь.»</p><div class="review-author"><span class="ra">АК</span><div><b>Алексей К.</b><small>Разработчик</small></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«Камера, диктофон, 2048 — всё работает прямо в браузере. Пушка.»</p><div class="review-author"><span class="ra">МП</span><div><b>Мария П.</b><small>Дизайнер</small></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«Драм-машина и реверб на конволюции — это уровень. Наконец VPN, который звучит.»</p><div class="review-author"><span class="ra">ДС</span><div><b>Дмитрий С.</b><small>Саунд-дизайнер</small></div></div></div>
     </div>
   </section>
 
   <section id="faq" class="section reveal">
-    <div class="section-head">
-      <h2>Частые <span class="grad">вопросы</span></h2>
-      <p>Коротко о главном</p>
-    </div>
+    <div class="section-head"><h2>Частые <span class="grad">вопросы</span></h2></div>
     <div class="faq-list">
-      <details class="faq-item"><summary>Это настоящий VPN?</summary><p>Это демо-концепт с рабочим интерфейсом. Соединение имитируется для демонстрации функциональности.</p></details>
-      <details class="faq-item"><summary>Данные сохраняются?</summary><p>Всё хранится локально в браузере (localStorage). Мы ничего не отправляем на сервер.</p></details>
-      <details class="faq-item"><summary>Камера реально работает?</summary><p>Да, приложение «Камера» использует getUserMedia с твоего разрешения. Снимки сохраняются локально.</p></details>
-      <details class="faq-item"><summary>Что умеет Щебень AI?</summary><p>Считает примеры, отвечает про VPN, тарифы, погоду, рассказывает шутки. Работает офлайн.</p></details>
-      <details class="faq-item"><summary>Что такое Ctrl+K?</summary><p>Командная палитра — быстрый переход к любому приложению или разделу сайта.</p></details>
-      <details class="faq-item"><summary>Как развернуть телефон на весь экран?</summary><p>Нажми кнопку ⛶ под устройством или комбинацию Esc для выхода. На ПК режим корректно центрируется.</p></details>
+      <details class="faq-item"><summary>Настоящий VPN?</summary><p>Демо-концепт с рабочим интерфейсом. Соединение имитируется.</p></details>
+      <details class="faq-item"><summary>Как работает музыка?</summary><p>Web Audio API с настоящим секвенсором, Convolver-ревербом, дилеем и компрессором. 12 треков в реальном времени.</p></details>
+      <details class="faq-item"><summary>Синтезатор можно играть?</summary><p>Да, 2 октавы, 4 формы волны, ADSR-огибающая и реверб.</p></details>
+      <details class="faq-item"><summary>Записывает голос?</summary><p>Да, MediaRecorder с микрофона. Записи хранятся в сессии.</p></details>
+      <details class="faq-item"><summary>Камера реально работает?</summary><p>Да, getUserMedia с твоего разрешения.</p></details>
+      <details class="faq-item"><summary>Что такое Ctrl+K?</summary><p>Командная палитра для быстрого перехода.</p></details>
     </div>
   </section>
 
   <section class="section reveal cta-section">
     <div class="cta-box">
       <h2>Готов попробовать?</h2>
-      <p>Открой демо и оцени все 18 приложений прямо сейчас</p>
+      <p>Открой демо и оцени все 25 приложений</p>
       <div class="hero-cta" style="margin-bottom:0">
         <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить</button>
-        <button class="btn btn-ghost" onclick="openPalette()">Открыть поиск (Ctrl+K)</button>
+        <button class="btn btn-ghost" onclick="openPalette()">Открыть поиск</button>
       </div>
     </div>
   </section>
@@ -268,10 +203,7 @@
 
 <footer>
   <div class="footer-grid">
-    <div class="footer-brand">
-      <a href="#top" class="logo"><span class="logo-mark">Щ</span><span class="logo-text">ЩЕБЕНЬ<small>VPN</small></span></a>
-      <p>Приватность без границ. Дроби пакеты, кроши файрволы и слушай музыку.</p>
-    </div>
+    <div class="footer-brand"><a href="#top" class="logo"><span class="logo-mark">Щ</span><span class="logo-text">ЩЕБЕНЬ<small>VPN</small></span></a><p>Приватность без границ. Студия внутри браузера.</p></div>
     <div><h4>Продукт</h4><a href="#features">Возможности</a><a href="#phone">Устройство</a><a href="#pricing">Тарифы</a></div>
     <div><h4>Ресурсы</h4><a href="#faq">FAQ</a><a href="#reviews">Отзывы</a><a href="#phone">Приложения</a></div>
     <div><h4>Связь</h4><a href="#phone">Чаты</a><a href="#phone">Боты</a><a href="#pricing">Поддержка</a></div>
@@ -283,10 +215,10 @@
   <div class="modal-box">
     <h2>🎨 Выбери тему</h2>
     <div class="theme-btns">
-      <button onclick="setTheme('violet')" style="background:linear-gradient(135deg,#8b5cf6,#22d3ee)" title="Violet"></button>
-      <button onclick="setTheme('pink')" style="background:linear-gradient(135deg,#ec4899,#fb923c)" title="Pink"></button>
-      <button onclick="setTheme('lime')" style="background:linear-gradient(135deg,#a3e635,#22d3ee)" title="Lime"></button>
-      <button onclick="setTheme('ice')" style="background:linear-gradient(135deg,#38bdf8,#a78bfa)" title="Ice"></button>
+      <button onclick="setTheme('violet')" style="background:linear-gradient(135deg,#8b5cf6,#22d3ee)"></button>
+      <button onclick="setTheme('pink')" style="background:linear-gradient(135deg,#ec4899,#fb923c)"></button>
+      <button onclick="setTheme('lime')" style="background:linear-gradient(135deg,#a3e635,#22d3ee)"></button>
+      <button onclick="setTheme('ice')" style="background:linear-gradient(135deg,#38bdf8,#a78bfa)"></button>
     </div>
     <button class="btn btn-ghost" onclick="toggleThemeModal(false)">Закрыть</button>
   </div>
