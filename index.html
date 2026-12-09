@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Щебень VPN — Приватность без границ</title>
+<meta name="description" content="VPN, студия, синтезатор, драм-машина, ИИ, камера, терминал, игры — целая ОС в браузере.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-theme="violet">
+
 <div class="scroll-progress" id="scroll-progress"></div>
 <div class="cur-dot" id="cur-dot"></div>
 <div class="cur-ring" id="cur-ring"></div>
@@ -51,7 +53,7 @@
       <button class="btn btn-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Смотреть тарифы</button>
     </div>
     <div class="hero-stats">
-      <div class="hs"><b>25</b><span>приложений внутри</span></div>
+      <div class="hs"><b>23</b><span>приложения внутри</span></div>
       <div class="hs"><b>12</b><span>треков в студии</span></div>
       <div class="hs"><b>0</b><span>логов и трекеров</span></div>
       <div class="hs"><b>99.9%</b><span>аптайм сети</span></div>
@@ -60,51 +62,41 @@
 
   <div class="marquee">
     <div class="marquee-track">
-      <span>🎹 Синтезатор</span><span>🥁 Драм-машина</span><span>🎵 12 треков</span><span>🎙️ Диктофон</span>
+      <span>🎹 Синтезатор</span><span>🥁 Драм-машина</span><span>🎵 12 треков</span><span>🎨 Рисовалка</span>
       <span>📷 Камера</span><span>💻 Терминал</span><span>🤖 AI</span><span>🎮 2048</span>
       <span>🔒 AES-256</span><span>⚡ WireGuard</span><span>🌦 Погода</span><span>💬 E2E</span>
-      <span>🎹 Синтезатор</span><span>🥁 Драм-машина</span><span>🎵 12 треков</span><span>🎙️ Диктофон</span>
+      <span>🎹 Синтезатор</span><span>🥁 Драм-машина</span><span>🎵 12 треков</span><span>🎨 Рисовалка</span>
       <span>📷 Камера</span><span>💻 Терминал</span><span>🤖 AI</span><span>🎮 2048</span>
       <span>🔒 AES-256</span><span>⚡ WireGuard</span><span>🌦 Погода</span><span>💬 E2E</span>
     </div>
   </div>
 
   <section id="features" class="section reveal">
-    <div class="section-head">
-      <h2>Возможности <span class="grad">Щебня</span></h2>
-      <p>Целая студия и целая ОС в одном месте</p>
-    </div>
+    <div class="section-head"><h2>Возможности <span class="grad">Щебня</span></h2><p>Целая студия и целая ОС в одном месте</p></div>
     <div class="bento">
       <div class="bento-card span3 row2 big-vpn">
         <div class="bento-icon">🛡️</div>
         <h3>Военное шифрование</h3>
-        <p>AES-256-GCM и WireGuard. Твой трафик — гравий, который невозможно собрать обратно без ключа.</p>
+        <p>AES-256-GCM и WireGuard. Твой трафик — гравий, который невозможно собрать без ключа.</p>
         <div class="bento-tags"><span>AES-256</span><span>WireGuard</span><span>Kill-Switch</span></div>
       </div>
       <div class="bento-card span3 big-music">
         <div class="bento-icon">🎹</div>
         <h3>Музыкальная студия</h3>
-        <p>12 треков с ревербом, дилеем и компрессором. Плюс синтезатор, драм-машина и радио.</p>
+        <p>12 треков с ревербом, дилеем и компрессором. Плюс синтезатор и драм-машина.</p>
         <div class="bento-tags"><span>Reverb</span><span>Compressor</span><span>Arps</span></div>
       </div>
-      <div class="bento-card span3">
-        <div class="bento-icon">🤖</div>
-        <h3>Щебень AI</h3>
-        <p>Ассистент считает, рассказывает про тарифы, погоду, музыку и игры.</p>
-      </div>
+      <div class="bento-card span3"><div class="bento-icon">🤖</div><h3>Щебень AI</h3><p>Ассистент считает, рассказывает про тарифы, погоду, музыку.</p></div>
       <div class="bento-card span2"><div class="bento-icon">📷</div><h3>Камера</h3><p>Реальный доступ к веб-каме.</p></div>
-      <div class="bento-card span2"><div class="bento-icon">🎮</div><h3>Игры</h3><p>Змейка, 2048, крестики и реакция.</p></div>
-      <div class="bento-card span2"><div class="bento-icon">🎨</div><h3>Рисовалка</h3><p>Рисуй прямо в телефоне.</p></div>
-      <div class="bento-card span3"><div class="bento-icon">💻</div><h3>Терминал</h3><p>Интерактивная консоль с командами.</p></div>
-      <div class="bento-card span3"><div class="bento-icon">🧘</div><h3>Дыхание</h3><p>Техника 4-7-8 с анимацией.</p></div>
+      <div class="bento-card span2"><div class="bento-icon">🎮</div><h3>Игры</h3><p>Змейка, 2048, крестики, реакция.</p></div>
+      <div class="bento-card span2"><div class="bento-icon">🎨</div><h3>Рисовалка</h3><p>Рисуй в телефоне.</p></div>
+      <div class="bento-card span3"><div class="bento-icon">💻</div><h3>Терминал</h3><p>Консоль с командами и пасхалками.</p></div>
+      <div class="bento-card span3"><div class="bento-icon">🎙️</div><h3>Диктофон</h3><p>Запись голоса с микрофона.</p></div>
     </div>
   </section>
 
   <section id="phone" class="section reveal">
-    <div class="section-head">
-      <h2>Попробуй <span class="grad">ЩебеньPhone</span></h2>
-      <p>25 приложений. ⛶ — планшет, Ctrl+K — поиск, Esc — закрыть.</p>
-    </div>
+    <div class="section-head"><h2>Попробуй <span class="grad">ЩебеньPhone</span></h2><p>23 приложения. ⛶ — планшет, Ctrl+K — поиск.</p></div>
     <div class="phone-container">
       <div class="phone-glow"></div>
       <div class="phone-wrap" id="phone-wrap">
@@ -171,16 +163,16 @@
   <section id="reviews" class="section reveal">
     <div class="section-head"><h2>Отзывы <span class="grad">пользователей</span></h2></div>
     <div class="reviews">
-      <div class="review-card"><div class="review-stars">★★★★★</div><p>«12 треков с ревербом — я будто в Ableton попал. Синтезатор вообще огонь.»</p><div class="review-author"><span class="ra">АК</span><div><b>Алексей К.</b><small>Разработчик</small></div></div></div>
-      <div class="review-card"><div class="review-stars">★★★★★</div><p>«Камера, диктофон, 2048 — всё работает прямо в браузере. Пушка.»</p><div class="review-author"><span class="ra">МП</span><div><b>Мария П.</b><small>Дизайнер</small></div></div></div>
-      <div class="review-card"><div class="review-stars">★★★★★</div><p>«Драм-машина и реверб на конволюции — это уровень. Наконец VPN, который звучит.»</p><div class="review-author"><span class="ra">ДС</span><div><b>Дмитрий С.</b><small>Саунд-дизайнер</small></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«12 треков с ревербом — будто в Ableton попал. Синтезатор — огонь.»</p><div class="review-author"><span class="ra">АК</span><div><b>Алексей К.</b><small>Разработчик</small></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«Камера, диктофон, 2048 — всё работает прямо в браузере.»</p><div class="review-author"><span class="ra">МП</span><div><b>Мария П.</b><small>Дизайнер</small></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«Драм-машина и реверб на конволюции — уровень. Наконец VPN, который звучит.»</p><div class="review-author"><span class="ra">ДС</span><div><b>Дмитрий С.</b><small>Саунд-дизайнер</small></div></div></div>
     </div>
   </section>
 
   <section id="faq" class="section reveal">
     <div class="section-head"><h2>Частые <span class="grad">вопросы</span></h2></div>
     <div class="faq-list">
-      <details class="faq-item"><summary>Настоящий VPN?</summary><p>Демо-концепт с рабочим интерфейсом. Соединение имитируется.</p></details>
+      <details class="faq-item"><summary>Это настоящий VPN?</summary><p>Демо-концепт с рабочим интерфейсом. Соединение имитируется.</p></details>
       <details class="faq-item"><summary>Как работает музыка?</summary><p>Web Audio API с настоящим секвенсором, Convolver-ревербом, дилеем и компрессором. 12 треков в реальном времени.</p></details>
       <details class="faq-item"><summary>Синтезатор можно играть?</summary><p>Да, 2 октавы, 4 формы волны, ADSR-огибающая и реверб.</p></details>
       <details class="faq-item"><summary>Записывает голос?</summary><p>Да, MediaRecorder с микрофона. Записи хранятся в сессии.</p></details>
@@ -192,7 +184,7 @@
   <section class="section reveal cta-section">
     <div class="cta-box">
       <h2>Готов попробовать?</h2>
-      <p>Открой демо и оцени все 25 приложений</p>
+      <p>Открой демо и оцени все 23 приложения</p>
       <div class="hero-cta" style="margin-bottom:0">
         <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить</button>
         <button class="btn btn-ghost" onclick="openPalette()">Открыть поиск</button>
@@ -228,7 +220,7 @@
   <div class="palette-box">
     <div class="palette-search">
       <span class="ps-ico">🔍</span>
-      <input id="palette-input" placeholder="Найти приложение, раздел..." autocomplete="off">
+      <input id="palette-input" placeholder="Найти приложение..." autocomplete="off">
       <kbd>Esc</kbd>
     </div>
     <div class="palette-list" id="palette-list"></div>
