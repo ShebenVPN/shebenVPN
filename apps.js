@@ -113,8 +113,8 @@ let matrixRaf = 0;
 function renderMatrix() { return `<div class="p-h1">Матрица</div><div class="matrix-app"><canvas id="matrix-canvas"></canvas><div class="matrix-hint">Wake up, Neo...</div></div>`; }
 function initMatrix() { const c = $('#matrix-canvas'); if (!c) return; const rect = c.parentElement.getBoundingClientRect(); c.width = rect.width * 2; c.height = rect.height * 2; c.style.width = rect.width + 'px'; c.style.height = rect.height + 'px'; const ctx = c.getContext('2d'); const cols = Math.floor(c.width / 28); const ypos = Array(cols).fill(0); const chars = 'ЩЕБЕНЬVPN01アカサタナ'.split(''); const draw = () => { ctx.fillStyle = 'rgba(0,0,0,.06)'; ctx.fillRect(0, 0, c.width, c.height); ctx.font = '24px monospace'; ctx.fillStyle = '#00ff41'; for (let i = 0; i < ypos.length; i++) { ctx.fillText(pick(chars), i * 28, ypos[i] * 28); if (ypos[i] * 28 > c.height && Math.random() > 0.975) ypos[i] = 0; ypos[i]++; } matrixRaf = requestAnimationFrame(draw); }; draw(); addCleanup(() => cancelAnimationFrame(matrixRaf)); }
 
-function renderSettings() { const used = (JSON.stringify(state).length / 1024).toFixed(1); return `<div class="p-h1">Настройки</div><div class="card"><div class="card-title">Тариф</div><div style="display:flex;align-items:center;justify-content:space-between"><b style="color:#fff">${state.plan.toUpperCase()}</b><button class="btn-soft" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'});toggleFullscreen(false)">Сменить</button></div></div><div class="card"><div class="card-title">Тема</div><div class="set-row">${['violet','pink','lime','ice','gold','mint','rose','sky','matrix','sunset','ocean','cyberpunk'].map(t => `<button class="${state.theme === t ? 'active' : ''}" onclick="setTheme('${t}')">${t}</button>`).join('')}</div></div><div class="card"><div class="card-title">Шрифт</div><div class="set-row">${['inter','roboto','montserrat','mono','playfair'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('')}</div></div><div class="card"><div class="card-title">Радиус</div><div class="set-row">${['sharp','soft','round','pill'].map(r => `<button class="${state.radius === r ? 'active' : ''}" onclick="setRadius('${r}')">${r}</button>`).join('')}</div></div><div class="card"><div class="card-title">Плотность</div><div class="set-row">${['compact','comfortable','spacious'].map(d => `<button class="${state.density === d ? 'active' : ''}" onclick="setDensity('${d}')">${d}</button>`).join('')}</div></div><div class="card"><div class="card-title">Анимации</div><div class="set-row">${['on','off'].map(a => `<button class="${state.anim === a ? 'active' : ''}" onclick="setAnim('${a}')">${a}</button>`).join('')}</div></div><div class="card"><div class="card-title">Данные</div><div class="p-sub">Использовано: ${used} КБ</div><button class="btn-soft" style="width:100%;color:#ff9a9a" onclick="resetAll()">Сбросить всё</button></div>`; }
-function resetAll() { if (!confirm('Сбросить все настройки?')) return; localStorage.removeItem('scheben_os_v17'); location.reload(); }
+function renderSettings() { const used = (JSON.stringify(state).length / 1024).toFixed(1); return `<div class="p-h1">Настройки</div><div class="card"><div class="card-title">Тариф</div><div style="display:flex;align-items:center;justify-content:space-between"><b style="color:#fff">${state.plan.toUpperCase()}</b><button class="btn-soft" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'});toggleFullscreen(false)">Сменить</button></div></div><div class="card"><div class="card-title">Тема</div><div class="set-row">${['violet','pink','lime','ice','gold','mint','rose','sky','matrix','sunset','ocean','cyberpunk','crimson','amethyst','midnight','forest'].map(t => `<button class="${state.theme === t ? 'active' : ''}" onclick="setTheme('${t}')">${t}</button>`).join('')}</div></div><div class="card"><div class="card-title">Шрифт</div><div class="set-row">${['inter','roboto','montserrat','mono','playfair','sofia','cinzel','poppins','nunito'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('')}</div></div><div class="card"><div class="card-title">Радиус</div><div class="set-row">${['sharp','soft','round','pill'].map(r => `<button class="${state.radius === r ? 'active' : ''}" onclick="setRadius('${r}')">${r}</button>`).join('')}</div></div><div class="card"><div class="card-title">Плотность</div><div class="set-row">${['compact','comfortable','spacious'].map(d => `<button class="${state.density === d ? 'active' : ''}" onclick="setDensity('${d}')">${d}</button>`).join('')}</div></div><div class="card"><div class="card-title">Анимации</div><div class="set-row">${['on','off'].map(a => `<button class="${state.anim === a ? 'active' : ''}" onclick="setAnim('${a}')">${a}</button>`).join('')}</div></div><div class="card"><div class="card-title">Данные</div><div class="p-sub">Использовано: ${used} КБ</div><button class="btn-soft" style="width:100%;color:#ff9a9a" onclick="resetAll()">Сбросить всё</button></div>`; }
+function resetAll() { if (!confirm('Сбросить все настройки?')) return; localStorage.removeItem('scheben_os_v19'); location.reload(); }
 
 const chatSub = new EventSource('https://ntfy.sh/scheben_os_global_chat_v1/sse');
 let onlineMessages = [];
@@ -307,12 +307,47 @@ const APP_ORDER = [
 ];
 const DOCK = ['online', 'vpn', 'music', 'camera'];
 
-function renderHome() { 
-  const grid = $('#app-grid'); 
-  const dock = $('#phone-dock'); 
-  if (grid) grid.innerHTML = APP_ORDER.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span><span class="label">${APPS[id].name}</span></button>`).join(''); 
-  if (dock) dock.innerHTML = DOCK.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span></button>`).join(''); 
+function renderHome() {
+  const pagesEl = $('#app-pages');
+  const dotsEl = $('#page-dots');
+  if (!pagesEl) return;
+
+  const perPage = 16;
+  const totalPages = Math.ceil(APP_ORDER.length / perPage);
+  let html = '';
+  
+  for (let p = 0; p < totalPages; p++) {
+    const pageApps = APP_ORDER.slice(p * perPage, (p + 1) * perPage);
+    html += `<div class="app-page" data-page="${p}">
+      <div class="app-grid">
+        ${pageApps.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span><span class="label">${APPS[id].name}</span></button>`).join('')}
+      </div>
+    </div>`;
+  }
+  
+  pagesEl.innerHTML = html;
+  
+  if (dotsEl) {
+    dotsEl.innerHTML = Array.from({length: totalPages}).map((_, i) => `<div class="page-dot ${i === 0 ? 'active' : ''}" data-page="${i}" onclick="goToPage(${i})"></div>`).join('');
+  }
+  
+  const dock = $('#phone-dock');
+  if (dock) dock.innerHTML = DOCK.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span></button>`).join('');
+  
+  if (!pagesEl.dataset.listener) {
+    pagesEl.addEventListener('scroll', () => {
+      const page = Math.round(pagesEl.scrollLeft / pagesEl.clientWidth);
+      document.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === page));
+    });
+    pagesEl.dataset.listener = 'true';
+  }
 }
+
+function goToPage(p) {
+  const pagesEl = $('#app-pages');
+  if (pagesEl) pagesEl.scrollTo({ left: p * pagesEl.clientWidth, behavior: 'smooth' });
+}
+
 function openApp(id) { 
   runCleanups(); 
   const a = APPS[id]; if (!a) return; 
