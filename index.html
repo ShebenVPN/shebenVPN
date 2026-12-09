@@ -2,75 +2,191 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Scheben OS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Щебень OS — Полноценная ОС в браузере</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Roboto:wght@400;500;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;700&family=Sofia+Sans:wght@400;500;600;700&family=Cinzel:wght@400;500;700&family=Poppins:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="apps.css">
 </head>
-<body>
-<div id="scroll-progress"></div>
-<div id="cur-dot" class="cur-dot"></div>
-<div id="cur-ring" class="cur-ring"></div>
+<body data-theme="violet" data-font="inter" data-radius="round" data-density="comfortable" data-anim="on" data-iconStyle="squircle" data-bgPattern="aurora" data-glass="medium" data-textScale="normal">
 
-<div class="phone-wrap" id="phone-wrap">
-  <button id="fs-btn" class="fs-btn">⛶</button>
-  <div class="phone-device black" id="phone-device">
-    <div class="phone-screen wall-1" id="phone-screen">
-      <div class="status-bar">
-        <span id="phone-time">00:00</span>
-        <span class="sb-icons">📶 🔋</span>
-      </div>
-      <div class="phone-home">
-        <div class="home-clock">
-          <div id="phone-home-clock">00:00</div>
-          <div id="phone-home-date">Сегодня</div>
-        </div>
-      </div>
-      <div id="app-pages"></div>
-      <div id="page-dots" class="page-dots"></div>
-      <div id="phone-dock" class="phone-dock"></div>
-      <div id="app-screen" class="app-screen">
-        <div class="app-header">
-          <button class="back-btn" onclick="closeApp()">←</button>
-          <div id="app-title" class="app-title"></div>
-          <div style="width:36px"></div>
-        </div>
-        <div id="app-content" class="app-content"></div>
-      </div>
-      <div id="now-playing" class="now-playing">
-        <div class="np-ico"></div>
-        <div class="np-info"><div class="np-name"></div><div class="np-artist"></div></div>
-        <button onclick="player.toggle()">⏯</button>
-      </div>
+<div class="scroll-progress" id="scroll-progress"></div>
+<div class="cur-dot" id="cur-dot"></div>
+<div class="cur-ring" id="cur-ring"></div>
+
+<div class="bg-aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#top" class="logo"><span class="logo-mark">Щ</span><span class="logo-text">ЩЕБЕНЬ<small>OS</small></span></a>
+    <div class="nav-links"><a href="#features">Возможности</a><a href="#phone">Устройство</a><a href="#pricing">Тарифы</a><a href="#reviews">Отзывы</a></div>
+    <div class="nav-right">
+      <button class="kbd-hint" onclick="openPalette()"><span>Поиск</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+      <button class="icon-btn" onclick="toggleThemeModal()" title="Настройки">⚙️</button>
+      <button class="pro-badge free" id="pro-badge" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">FREE</button>
     </div>
   </div>
-</div>
+</nav>
 
-<div id="palette-overlay" class="palette-overlay">
-  <div class="palette">
-    <input id="palette-input" class="palette-input" placeholder="Поиск приложения...">
-    <div id="palette-list" class="palette-list"></div>
+<main>
+  <header class="hero reveal" id="top">
+    <div class="hero-badge"><span class="pill">v19</span> Полноценная ОС в браузере</div>
+    <h1>Твоя цифровая<br><span class="grad">вселенная</span></h1>
+    <p class="lead">35+ приложений, реальные API, шифрование AES-256, камера, диктофон и глубокая кастомизация. Всё работает в реальном времени.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Тарифы</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hs"><b>35+</b><span>приложений</span></div>
+      <div class="hs"><b>12</b><span>реальных API</span></div>
+      <div class="hs"><b>16</b><span>тем оформления</span></div>
+      <div class="hs"><b>0</b><span>логов</span></div>
+    </div>
+  </header>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <span>🌤 Погода</span><span>💱 Валюты</span><span>🌐 Перевод</span><span>📈 Крипто</span>
+      <span>🔳 QR-коды</span><span>🔒 Шифрование</span><span>🎵 Музыка</span><span>📷 Камера</span>
+      <span>🌤 Погода</span><span>💱 Валюты</span><span>🌐 Перевод</span><span>📈 Крипто</span>
+      <span>🔳 QR-коды</span><span>🔒 Шифрование</span><span>🎵 Музыка</span><span>📷 Камера</span>
+    </div>
+  </div>
+
+  <section id="features" class="section reveal">
+    <div class="section-head"><h2>Возможности <span class="grad">Щебня</span></h2><p>Реальные инструменты, а не игрушки</p></div>
+    <div class="bento">
+      <div class="bento-card span3 row2 big-vpn"><div class="bento-icon">🛡️</div><h3>Военное шифрование</h3><p>AES-256-GCM и WireGuard. Твой трафик — гравий, который невозможно собрать без ключа.</p><div class="bento-tags"><span>AES-256</span><span>WireGuard</span><span>Kill-Switch</span></div></div>
+      <div class="bento-card span3 big-music"><div class="bento-icon">🎹</div><h3>Музыкальная студия</h3><p>12 треков с ревербом и дилеем. Синтезатор, драм-машина и генеративный плеер.</p><div class="bento-tags"><span>Lookahead</span><span>Swing</span><span>Arps</span></div></div>
+      <div class="bento-card span3"><div class="bento-icon">🌤️</div><h3>Реальная погода</h3><p>Данные с Open-Meteo API в реальном времени.</p></div>
+      <div class="bento-card span2"><div class="bento-icon">💱</div><h3>Курсы валют</h3><p>Актуальные курсы через Open ER API.</p></div>
+      <div class="bento-card span2"><div class="bento-icon">🌐</div><h3>Онлайн-чат</h3><p>Общение с друзьями через глобальный сервер.</p></div>
+      <div class="bento-card span2"><div class="bento-icon">📈</div><h3>Крипто</h3><p>Курсы BTC, ETH, SOL через CoinGecko.</p></div>
+      <div class="bento-card span3"><div class="bento-icon">🔒</div><h3>Шифровальщик</h3><p>AES-GCM через Web Crypto API.</p></div>
+      <div class="bento-card span3"><div class="bento-icon">🔳</div><h3>QR-генератор</h3><p>Мгновенные QR-коды для ссылок и текста.</p></div>
+    </div>
+  </section>
+
+  <section id="phone" class="section reveal">
+    <div class="section-head"><h2>Попробуй <span class="grad">ЩебеньPhone</span></h2><p>35+ приложений. ⛶ — полный экран, Ctrl+K — поиск.</p></div>
+    <div class="phone-container">
+      <div class="phone-glow"></div>
+      <div class="phone-wrap" id="phone-wrap">
+        <div class="phone-device" id="phone-device">
+          <div class="phone-screen wall-1" id="phone-screen">
+            <div class="status-bar"><span id="phone-time">09:41</span><div class="dynamic-island"><div class="di-pill"><span class="di-dot"></span></div></div><div class="status-icons"><span>📶</span><span>🛜</span><span>🔋</span></div></div>
+            <div class="home-screen" id="home-screen">
+              <div class="phone-home-clock" id="phone-home-clock">09:41</div>
+              <div class="phone-home-date" id="phone-home-date">Пятница, 12 мая</div>
+              <div class="app-pages" id="app-pages"></div>
+              <div class="page-dots" id="page-dots"></div>
+              <div class="dock" id="phone-dock"></div>
+              <div class="home-indicator"></div>
+            </div>
+            <div class="app-screen" id="app-screen">
+              <div class="app-screen-header"><button class="back-btn" onclick="closeApp()">←</button><div class="app-title" id="app-title">Приложение</div></div>
+              <div class="app-screen-content" id="app-content"></div>
+            </div>
+          </div>
+        </div>
+        <button class="fs-close" onclick="toggleFullscreen(false)" title="Закрыть">✕</button>
+        <div class="phone-controls" id="phone-controls">
+          <button onclick="toggleFullscreen()" id="fs-btn" title="Полный экран">⛶</button>
+          <button onclick="cycleWallpaper()" title="Обои">🖼️</button>
+          <button onclick="cycleCase()" title="Корпус">📱</button>
+          <div class="divider"></div>
+          <button onclick="toggleThemeModal()" title="Настройки">⚙️</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section reveal">
+    <div class="section-head"><h2>Тарифы <span class="grad">Щебня</span></h2><p>Выбери свой уровень свободы</p></div>
+    <div class="pricing">
+      <div class="price-card"><div class="price-head"><span class="price-icon">🪨</span><span class="price-name">Free</span></div><div class="price"><b>0 ₽</b><span>/мес</span></div><ul><li>10 серверов</li><li>Музыка и игры</li><li>Базовый AI</li><li>1 устройство</li></ul><button class="btn btn-ghost full" onclick="choosePlan('free')">Базовый</button></div>
+      <div class="price-card popular"><span class="price-badge">Популярный</span><div class="price-head"><span class="price-icon">👑</span><span class="price-name">Pro</span></div><div class="price"><b>299 ₽</b><span>/мес</span></div><ul><li>120+ серверов</li><li>AI без ограничений</li><li>Все чаты и боты</li><li>5 устройств</li></ul><button class="btn btn-primary full" onclick="choosePlan('pro')">Активировать PRO</button></div>
+      <div class="price-card"><div class="price-head"><span class="price-icon">💎</span><span class="price-name">Ultra</span></div><div class="price"><b>699 ₽</b><span>/мес</span></div><ul><li>Всё из Pro</li><li>Выделенные серверы</li><li>10 устройств</li><li>Ранний доступ</li></ul><button class="btn btn-ghost full" onclick="choosePlan('ultra')">Активировать ULTRA</button></div>
+    </div>
+  </section>
+
+  <section id="reviews" class="section reveal">
+    <div class="section-head"><h2>Отзывы <span class="grad">пользователей</span></h2></div>
+    <div class="reviews">
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«Наконец-то ОС, которая реально работает в браузере. Погода, курсы, перевод — всё живое.»</p><div class="review-author"><span class="ra">АК</span><div><b>Алексей К.</b><small>Разработчик</small></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«Шифровальщик на Web Crypto — это уровень. И QR-коды генерятся мгновенно.»</p><div class="review-author"><span class="ra">МП</span><div><b>Мария П.</b><small>Дизайнер</small></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><p>«35 приложений, и все нужные. Наконец-то не просто игрушка, а инструмент.»</p><div class="review-author"><span class="ra">ДС</span><div><b>Дмитрий С.</b><small>Маркетолог</small></div></div></div>
+    </div>
+  </section>
+
+  <section class="section reveal cta-section"><div class="cta-box"><h2>Готов попробовать?</h2><p>Открой демо и оцени все 35+ приложений</p><div class="hero-cta" style="margin-bottom:0"><button class="btn btn-primary" onclick="document.getElementById('phone').scrollIntoView({behavior:'smooth'})">Запустить</button></div></div></section>
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand"><a href="#top" class="logo"><span class="logo-mark">Щ</span><span class="logo-text">ЩЕБЕНЬ<small>OS</small></span></a><p>Полноценная ОС в браузере. Реальные инструменты, а не игрушки.</p></div>
+    <div><h4>Продукт</h4><a href="#features">Возможности</a><a href="#phone">Устройство</a><a href="#pricing">Тарифы</a></div>
+    <div><h4>Ресурсы</h4><a href="#reviews">Отзывы</a><a href="#phone">Приложения</a></div>
+    <div><h4>Связь</h4><a href="#phone">Чаты</a><a href="#phone">Боты</a><a href="#pricing">Поддержка</a></div>
+  </div>
+  <div class="footer-btm">© 2026 ЩЕБЕНЬ OS · Все права защищены</div>
+</footer>
+
+<div class="modal-overlay" id="theme-modal" onclick="if(event.target===this)toggleThemeModal(false)">
+  <div class="modal-box">
+    <h2>⚙️ Настройки</h2>
+    <div class="settings-section">
+      <div class="settings-title">Тема</div>
+      <div class="theme-btns" id="theme-btns"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Акцент</div>
+      <input type="color" id="accent-picker" value="#8b5cf6" style="width:100%;height:40px;border-radius:8px;border:1px solid var(--border);background:none">
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Шрифт</div>
+      <div class="set-row" id="font-row"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Скругление</div>
+      <div class="set-row" id="radius-row"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Иконки</div>
+      <div class="set-row" id="icon-style-row"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Фон</div>
+      <div class="set-row" id="bg-pattern-row"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Стекло</div>
+      <div class="set-row" id="glass-row"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Текст</div>
+      <div class="set-row" id="text-scale-row"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Плотность</div>
+      <div class="set-row" id="density-row"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">Анимации</div>
+      <div class="set-row" id="anim-row"></div>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:16px;width:100%" onclick="toggleThemeModal(false)">Закрыть</button>
   </div>
 </div>
 
-<div id="theme-modal" class="theme-modal">
-  <div class="theme-modal-inner">
-    <div class="tm-close" onclick="toggleThemeModal(false)">✕</div>
-    <div class="card-title">Тема</div><div id="theme-btns" class="set-row"></div>
-    <div class="card-title">Шрифт</div><div id="font-row" class="set-row"></div>
-    <div class="card-title">Радиус</div><div id="radius-row" class="set-row"></div>
-    <div class="card-title">Иконки</div><div id="icon-style-row" class="set-row"></div>
-    <div class="card-title">Фон</div><div id="bg-pattern-row" class="set-row"></div>
-    <div class="card-title">Стекло</div><div id="glass-row" class="set-row"></div>
-    <div class="card-title">Масштаб</div><div id="text-scale-row" class="set-row"></div>
-    <div class="card-title">Плотность</div><div id="density-row" class="set-row"></div>
-    <div class="card-title">Анимации</div><div id="anim-row" class="set-row"></div>
-    <div class="card-title">Акцент</div><input type="color" id="accent-picker" class="accent-picker">
-  </div>
-</div>
+<div class="palette-overlay" id="palette-overlay" onclick="if(event.target===this)closePalette()"><div class="palette-box"><div class="palette-search"><span class="ps-ico">🔍</span><input id="palette-input" placeholder="Найти приложение..." autocomplete="off"><kbd>Esc</kbd></div><div class="palette-list" id="palette-list"></div></div></div>
 
-<script src="audio.js"></script>
-<script src="app.js"></script>
-<script src="apps.js"></script>
 <script src="state.js"></script>
+<script src="audio.js"></script>
+<script src="apps.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
