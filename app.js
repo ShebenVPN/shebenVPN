@@ -18,6 +18,12 @@ function applyTheme() {
   document.body.dataset.radius = state.radius;
   document.body.dataset.density = state.density;
   document.body.dataset.anim = state.anim;
+  document.body.dataset.iconStyle = state.iconStyle;
+  document.body.dataset.bgPattern = state.bgPattern;
+  document.body.dataset.glass = state.glass;
+  document.body.dataset.textScale = state.textScale;
+  document.documentElement.style.setProperty('--accent', state.accentColor);
+  
   const scr = $('#phone-screen'); if (scr) scr.className = `phone-screen wall-${state.wallpaper}`;
   const dev = $('#phone-device'); if (dev) dev.className = `phone-device ${state.case}`;
 }
@@ -27,6 +33,11 @@ function setFont(f) { state.font = f; save(); applyTheme(); updateSettingsUI(); 
 function setRadius(r) { state.radius = r; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
 function setDensity(d) { state.density = d; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
 function setAnim(a) { state.anim = a; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
+function setIconStyle(s) { state.iconStyle = s; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
+function setBgPattern(b) { state.bgPattern = b; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
+function setGlass(g) { state.glass = g; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
+function setTextScale(t) { state.textScale = t; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
+function setAccent(c) { state.accentColor = c; save(); applyTheme(); if (state.currentApp === 'settings') openApp('settings'); }
 
 function cycleWallpaper() { state.wallpaper = (state.wallpaper % 5) + 1; save(); applyTheme(); }
 function cycleCase() { const c = ['black', 'silver', 'neon']; state.case = c[(c.indexOf(state.case) + 1) % 3]; save(); applyTheme(); }
@@ -48,7 +59,8 @@ setInterval(updateClock, 1000); updateClock();
 const THEMES = [
   { id: 'violet', c: '#8b5cf6' }, { id: 'pink', c: '#ec4899' }, { id: 'lime', c: '#a3e635' }, { id: 'ice', c: '#38bdf8' },
   { id: 'gold', c: '#fbbf24' }, { id: 'mint', c: '#34d399' }, { id: 'rose', c: '#fb7185' }, { id: 'sky', c: '#0ea5e9' },
-  { id: 'matrix', c: '#00ff41' }, { id: 'sunset', c: '#fb923c' }, { id: 'ocean', c: '#06b6d4' }, { id: 'cyberpunk', c: '#f0abfc' }
+  { id: 'matrix', c: '#00ff41' }, { id: 'sunset', c: '#fb923c' }, { id: 'ocean', c: '#06b6d4' }, { id: 'cyberpunk', c: '#f0abfc' },
+  { id: 'crimson', c: '#ef4444' }, { id: 'amethyst', c: '#c084fc' }, { id: 'midnight', c: '#6366f1' }, { id: 'forest', c: '#22c55e' }
 ];
 
 function updateSettingsUI() {
@@ -56,16 +68,34 @@ function updateSettingsUI() {
   if (tb) tb.innerHTML = THEMES.map(t => `<button style="background:${t.c}" class="${state.theme === t.id ? 'active' : ''}" onclick="setTheme('${t.id}')"></button>`).join('');
   
   const fr = $('#font-row');
-  if (fr) fr.innerHTML = ['inter','roboto','montserrat','mono','playfair'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('');
+  if (fr) fr.innerHTML = ['inter','roboto','montserrat','mono','playfair','sofia','cinzel','poppins','nunito'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('');
   
   const rr = $('#radius-row');
   if (rr) rr.innerHTML = ['sharp','soft','round','pill'].map(r => `<button class="${state.radius === r ? 'active' : ''}" onclick="setRadius('${r}')">${r}</button>`).join('');
+
+  const is = $('#icon-style-row');
+  if (is) is.innerHTML = ['square','squircle','round'].map(s => `<button class="${state.iconStyle === s ? 'active' : ''}" onclick="setIconStyle('${s}')">${s}</button>`).join('');
+
+  const bp = $('#bg-pattern-row');
+  if (bp) bp.innerHTML = ['aurora','grid','dots','none'].map(b => `<button class="${state.bgPattern === b ? 'active' : ''}" onclick="setBgPattern('${b}')">${b}</button>`).join('');
+
+  const gl = $('#glass-row');
+  if (gl) gl.innerHTML = ['low','medium','high'].map(g => `<button class="${state.glass === g ? 'active' : ''}" onclick="setGlass('${g}')">${g}</button>`).join('');
+
+  const ts = $('#text-scale-row');
+  if (ts) ts.innerHTML = ['small','normal','large'].map(t => `<button class="${state.textScale === t ? 'active' : ''}" onclick="setTextScale('${t}')">${t}</button>`).join('');
 
   const dr = $('#density-row');
   if (dr) dr.innerHTML = ['compact','comfortable','spacious'].map(d => `<button class="${state.density === d ? 'active' : ''}" onclick="setDensity('${d}')">${d}</button>`).join('');
 
   const ar = $('#anim-row');
   if (ar) ar.innerHTML = ['on','off'].map(a => `<button class="${state.anim === a ? 'active' : ''}" onclick="setAnim('${a}')">${a}</button>`).join('');
+
+  const ap = $('#accent-picker');
+  if (ap) {
+    ap.value = state.accentColor;
+    ap.oninput = () => setAccent(ap.value);
+  }
 }
 
 let paletteActive = 0;
