@@ -23,9 +23,9 @@ function applyTheme() {
   document.body.dataset.glass = state.glass;
   document.body.dataset.textScale = state.textScale;
   document.documentElement.style.setProperty('--accent', state.accentColor);
-  
   const scr = $('#phone-screen'); if (scr) scr.className = `phone-screen wall-${state.wallpaper}`;
   const dev = $('#phone-device'); if (dev) dev.className = `phone-device ${state.case}`;
+  initBgCanvas();
 }
 
 function setTheme(t) { state.theme = t; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
@@ -63,39 +63,34 @@ const THEMES = [
   { id: 'crimson', c: '#ef4444' }, { id: 'amethyst', c: '#c084fc' }, { id: 'midnight', c: '#6366f1' }, { id: 'forest', c: '#22c55e' }
 ];
 
+const BG_PATTERNS = [
+  { id: 'aurora', label: 'Аврора' }, { id: 'grid', label: 'Сетка' }, { id: 'dots', label: 'Точки' },
+  { id: 'waves', label: 'Волны' }, { id: 'gradient', label: 'Градиент' }, { id: 'particles', label: 'Частицы' },
+  { id: 'stars', label: 'Звёзды' }, { id: 'matrix', label: 'Матрица' }, { id: 'mesh', label: 'Меш' },
+  { id: 'lines', label: 'Линии' }, { id: 'nebula', label: 'Небула' }, { id: 'none', label: 'Нет' }
+];
+
 function updateSettingsUI() {
   const tb = $('#theme-btns');
   if (tb) tb.innerHTML = THEMES.map(t => `<button style="background:${t.c}" class="${state.theme === t.id ? 'active' : ''}" onclick="setTheme('${t.id}')"></button>`).join('');
-  
   const fr = $('#font-row');
   if (fr) fr.innerHTML = ['inter','roboto','montserrat','mono','playfair','sofia','cinzel','poppins','nunito'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('');
-  
   const rr = $('#radius-row');
   if (rr) rr.innerHTML = ['sharp','soft','round','pill'].map(r => `<button class="${state.radius === r ? 'active' : ''}" onclick="setRadius('${r}')">${r}</button>`).join('');
-
   const is = $('#icon-style-row');
   if (is) is.innerHTML = ['square','squircle','round'].map(s => `<button class="${state.iconStyle === s ? 'active' : ''}" onclick="setIconStyle('${s}')">${s}</button>`).join('');
-
   const bp = $('#bg-pattern-row');
-  if (bp) bp.innerHTML = ['aurora','grid','dots','none'].map(b => `<button class="${state.bgPattern === b ? 'active' : ''}" onclick="setBgPattern('${b}')">${b}</button>`).join('');
-
+  if (bp) bp.innerHTML = BG_PATTERNS.map(b => `<button class="${state.bgPattern === b.id ? 'active' : ''}" onclick="setBgPattern('${b.id}')" style="min-width:auto;padding:8px 10px">${b.label}</button>`).join('');
   const gl = $('#glass-row');
   if (gl) gl.innerHTML = ['low','medium','high'].map(g => `<button class="${state.glass === g ? 'active' : ''}" onclick="setGlass('${g}')">${g}</button>`).join('');
-
   const ts = $('#text-scale-row');
   if (ts) ts.innerHTML = ['small','normal','large'].map(t => `<button class="${state.textScale === t ? 'active' : ''}" onclick="setTextScale('${t}')">${t}</button>`).join('');
-
   const dr = $('#density-row');
   if (dr) dr.innerHTML = ['compact','comfortable','spacious'].map(d => `<button class="${state.density === d ? 'active' : ''}" onclick="setDensity('${d}')">${d}</button>`).join('');
-
   const ar = $('#anim-row');
   if (ar) ar.innerHTML = ['on','off'].map(a => `<button class="${state.anim === a ? 'active' : ''}" onclick="setAnim('${a}')">${a}</button>`).join('');
-
   const ap = $('#accent-picker');
-  if (ap) {
-    ap.value = state.accentColor;
-    ap.oninput = () => setAccent(ap.value);
-  }
+  if (ap) { ap.value = state.accentColor; ap.oninput = () => setAccent(ap.value); }
 }
 
 let paletteActive = 0;
@@ -117,6 +112,65 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closePalette();
 });
 document.addEventListener('input', e => { if (e.target.id === 'palette-input') renderPalette(e.target.value); });
+
+let bgRaf = 0;
+function initBgCanvas() {
+  const c = $('#bg-canvas');
+  if (!c) return;
+  const pattern = state.bgPattern;
+  const isCanvasPattern = ['particles', 'stars', 'matrix'].includes(pattern);
+  c.style.display = isCanvasPattern ? 'block' : 'none';
+  cancelAnimationFrame(bgRaf);
+  if (!isCanvasPattern) return;
+  
+  const ctx = c.getContext('2d');
+  function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  
+  const particles = [];
+  if (pattern === 'particles') {
+    for (let i = 0; i < 90; i++) particles.push({ x: Math.random() * c.width, y: Math.random() * c.height, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4, r: Math.random() * 2 + 0.5 });
+  } else if (pattern === 'stars') {
+    for (let i = 0; i < 250; i++) particles.push({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 1.8 + 0.3, t: Math.random() * Math.PI * 2 });
+  } else if (pattern === 'matrix') {
+    const cols = Math.floor(c.width / 20);
+    for (let i = 0; i < cols; i++) particles.push({ x: i * 20, y: Math.random() * c.height, speed: Math.random() * 2 + 1 });
+  }
+  const chars = 'ЩЕБЕНЬVPN01アカサタナ'.split('');
+  
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (pattern === 'particles') {
+      ctx.fillStyle = '#fff';
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > c.width) p.vx *= -1;
+        if (p.y < 0 || p.y > c.height) p.vy *= -1;
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (pattern === 'stars') {
+      ctx.fillStyle = '#fff';
+      particles.forEach(p => {
+        p.t += 0.015;
+        ctx.globalAlpha = 0.3 + Math.sin(p.t) * 0.4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (pattern === 'matrix') {
+      ctx.font = '16px monospace'; ctx.fillStyle = '#00ff41';
+      particles.forEach(p => {
+        ctx.globalAlpha = 0.85;
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], p.x, p.y);
+        p.y += p.speed;
+        if (p.y > c.height) { p.y = -20; p.x = Math.random() * c.width; }
+      });
+    }
+    bgRaf = requestAnimationFrame(draw);
+  }
+  draw();
+  addCleanup(() => cancelAnimationFrame(bgRaf));
+}
 
 function boot() { applyTheme(); renderHome(); updateSettingsUI(); }
 boot();
