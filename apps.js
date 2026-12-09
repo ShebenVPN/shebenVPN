@@ -856,6 +856,7 @@ const APPS = {
   translator: { name: 'Перевод', icon: '🌐', render: renderTranslator, init: () => {} },
   crypto: { name: 'Крипто', icon: '📈', render: renderCrypto, init: initCrypto },
   qr: { name: 'QR-код', icon: '🔳', render: renderQR, init: () => {} },
+  qrScan: { name: 'QR-скан', icon: '📷', render: renderQRScan, init: initQRScan },
   encrypt: { name: 'Шифр', icon: '🔒', render: renderEncrypt, init: () => {} },
   camera: { name: 'Камера', icon: '📷', render: renderCamera, init: initCamera },
   gallery: { name: 'Галерея', icon: '🖼️', render: renderGallery, init: () => {} },
@@ -867,11 +868,29 @@ const APPS = {
   terminal: { name: 'Терминал', icon: '💻', render: renderTerminal, init: initTerminal },
   flashlight: { name: 'Фонарик', icon: '🔦', render: renderFlashlight, init: initFlashlight },
   matrix: { name: 'Матрица', icon: '🟢', render: renderMatrix, init: initMatrix },
-  settings: { name: 'Настройки', icon: '⚙️', render: renderSettings, init: () => {} }
+  settings: { name: 'Настройки', icon: '⚙️', render: renderSettings, init: () => {} },
+  // NEW
+  online: { name: 'Онлайн', icon: '🌐', render: renderOnline, init: initOnline },
+  audioNotes: { name: 'Аудио', icon: '🎤', render: renderAudioNotes, init: initAudioNotes },
+  mines: { name: 'Сапёр', icon: '💣', render: renderMines, init: () => {} },
+  puzzle: { name: 'Пятнашки', icon: '🔢', render: renderPuzzle, init: () => {} },
+  memory: { name: 'Memory', icon: '🎴', render: renderMemory, init: () => {} },
+  sudoku: { name: 'Судоку', icon: '🎯', render: renderSudoku, init: () => {} },
+  pong: { name: 'Понг', icon: '🏓', render: renderPong, init: initPong },
+  breakout: { name: 'Breakout', icon: '🧱', render: renderBreakout, init: initBreakout },
+  tetris: { name: 'Тетрис', icon: '🔲', render: renderTetris, init: initTetris },
+  nameGen: { name: 'Ники', icon: '✨', render: renderNameGen, init: () => {} },
+  choice: { name: 'Выбор', icon: '🎲', render: renderChoice, init: () => {} },
+  dateCalc: { name: 'Даты', icon: '📅', render: renderDateCalc, init: () => {} },
+  convert: { name: 'Конвертер', icon: '📏', render: renderConvert, init: () => {} },
+  breath: { name: 'Дыхание', icon: '🧘', render: renderBreath, init: () => {} },
+  compass: { name: 'Компас', icon: '🧭', render: renderCompass, init: initCompass }
 };
-const APP_ORDER = ['vpn', 'music', 'weather', 'currency', 'translator', 'crypto', 'qr', 'encrypt', 'camera', 'gallery', 'notes', 'todo', 'calc', 'timer', 'password', 'terminal', 'flashlight', 'matrix', 'settings'];
-const DOCK = ['vpn', 'music', 'camera', 'settings'];
-
-function renderHome() { const grid = $('#app-grid'); const dock = $('#phone-dock'); if (grid) grid.innerHTML = APP_ORDER.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span><span class="label">${APPS[id].name}</span></button>`).join(''); if (dock) dock.innerHTML = DOCK.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span></button>`).join(''); }
-function openApp(id) { runCleanups(); const a = APPS[id]; if (!a) return; state.currentApp = id; $('#app-title').textContent = a.name; const c = $('#app-content'); c.innerHTML = `<div class="app-scroll">${a.render()}</div>`; c.scrollTop = 0; $('#app-screen').classList.add('active'); if (a.init) a.init(); }
-function closeApp() { runCleanups(); state.currentApp = null; $('#app-screen').classList.remove('active'); }
+const APP_ORDER = [
+  'online', 'vpn', 'music', 'audioNotes', 'weather', 'currency', 'translator', 'crypto', 'qr', 'qrScan',
+  'encrypt', 'camera', 'gallery', 'notes', 'todo', 'calc', 'timer', 'password', 'terminal',
+  'mines', 'puzzle', 'memory', 'sudoku', 'pong', 'breakout', 'tetris',
+  'nameGen', 'choice', 'dateCalc', 'convert', 'breath', 'compass',
+  'flashlight', 'matrix', 'settings'
+];
+const DOCK = ['online', 'vpn', 'music', 'camera'];
