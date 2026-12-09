@@ -757,3 +757,217 @@ footer { border-top: 1px solid var(--border); padding: 70px 24px 34px; margin-to
   .hero h1 { font-size: 3.2rem; }
   .price-card { padding: 26px; }
 }
+
+/* =========================================================
+   NEW APPS STYLES (v16)
+   ========================================================= */
+
+/* Color Picker */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.color-swatch {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: transform 0.2s var(--spring), border-color 0.2s;
+}
+.color-swatch:hover {
+  transform: scale(1.15);
+  border-color: #fff;
+}
+#color-preview {
+  transition: background 0.3s ease;
+}
+
+/* Scanner */
+.scan-list {
+  font-family: var(--f-m);
+  font-size: 12px;
+  color: var(--dim);
+  max-height: 200px;
+  overflow-y: auto;
+}
+.scan-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  animation: fadeUp 0.3s ease;
+}
+.scan-port {
+  color: var(--cyan);
+}
+.scan-status {
+  color: var(--lime);
+  font-weight: 600;
+}
+
+/* Visualizer */
+#viz-canvas {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* Crypto */
+#crypto-canvas {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* Feeds */
+.feed-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: 0.2s;
+}
+.feed-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: var(--border-2);
+}
+.feed-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.feed-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.1);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+.feed-user {
+  font-weight: 600;
+  color: #fff;
+  font-size: 14px;
+}
+.feed-time {
+  font-size: 10px;
+  color: var(--dim);
+}
+.feed-text {
+  font-size: 13.5px;
+  color: #e8eaf0;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.feed-actions {
+  display: flex;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.feed-actions button {
+  background: none;
+  border: none;
+  color: var(--dim);
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.feed-actions button:hover {
+  color: #fff;
+}
+
+/* Fitness */
+#fitness svg text {
+  font-family: var(--f-d);
+  font-weight: 700;
+}
+
+/* Tuner */
+.tuner-string {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.tuner-string:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: var(--border-2);
+}
+.tuner-string span {
+  font-family: var(--f-m);
+  font-size: 16px;
+  color: #fff;
+  font-weight: 700;
+}
+.tuner-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  margin-left: 20px;
+  position: relative;
+}
+.tuner-bar::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--lime);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--lime);
+}
+
+/* Compass */
+.compass-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+}
+.compass-ring {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 4px solid var(--border-2);
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform 0.05s linear;
+}
+.compass-arrow {
+  font-size: 40px;
+  color: var(--red);
+  text-shadow: 0 0 20px var(--red);
+  transform: translateY(-10px);
+}
+.compass-deg {
+  font-family: var(--f-m);
+  font-size: 24px;
+  color: #fff;
+  margin-top: 20px;
+}
+
+/* Weather Map */
+#map-canvas {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* Translator */
+#trans-in {
+  font-family: inherit;
+  resize: none;
+}
+#trans-out {
+  font-size: 14px;
+  line-height: 1.5;
+}
