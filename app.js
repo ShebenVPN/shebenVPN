@@ -1,7 +1,3 @@
-/* =========================================================
-   ЩЕБЕНЬ VPN — APP LOGIC v15 (FULL)
-   ========================================================= */
-
 /* ============ HELPERS ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -17,7 +13,9 @@ let fx = null;
 function ensureFx() { if (!fx) { const AC = window.AudioContext || window.webkitAudioContext; fx = new AC(); } }
 function playClick() {
   try {
-    ensureFx(); if (fx.state === 'suspended') fx.resume();
+    ensureFx();
+    if (fx.state === 'suspended') { fx.resume().catch(()=>{}); return; }
+    if (fx.state !== 'running') return;
     const o = fx.createOscillator(), g = fx.createGain();
     o.frequency.setValueAtTime(720, fx.currentTime);
     o.frequency.exponentialRampToValueAtTime(360, fx.currentTime + 0.06);
@@ -55,12 +53,13 @@ function loadState() {
   s.best = Object.assign(clone(DEFAULT_STATE.best), saved.best || {});
   s.best.ttt = Object.assign({ w: 0, l: 0, d: 0 }, (saved.best && saved.best.ttt) || {});
   ['vault', 'photos', 'todos'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  if (typeof s.volume !== 'number' || isNaN(s.volume) || s.volume < 0 || s.volume > 1) s.volume = 0.6;
   return s;
 }
 const state = loadState();
 const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
 
-/* ============ VISUAL INIT ============ */
+/* ============ VISUAL ============ */
 document.body.dataset.theme = state.theme;
 const dot = $('#cur-dot'), ring = $('#cur-ring');
 let mx = 0, my = 0, rx = 0, ry = 0;
@@ -68,33 +67,34 @@ window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; if (
 (function ringLoop() { rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18; if (ring) ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`; requestAnimationFrame(ringLoop); })();
 document.addEventListener('mouseover', e => { if (e.target.closest('a,button,.app-icon,.bento-card,.price-card,.server-row,.chat-row,.track-row,.review-card,.palette-item,.game-card,.bot-card')) ring.classList.add('hov'); });
 document.addEventListener('mouseout', e => { if (e.target.closest('a,button,.app-icon,.bento-card,.price-card,.server-row,.chat-row,.track-row,.review-card,.palette-item,.game-card,.bot-card')) ring.classList.remove('hov'); });
-
 const revObs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }); }, { threshold: 0.08 });
 $$('.reveal').forEach(el => revObs.observe(el));
-
 window.addEventListener('scroll', () => {
   const h = document.documentElement;
   const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100;
   const bar = $('#scroll-progress'); if (bar) bar.style.width = p + '%';
 });
-
 function updateClock() {
-  const t = nowTime();
-  const d = nowDate();
+  const t = nowTime(); const d = nowDate();
   if ($('#phone-time')) $('#phone-time').textContent = t;
   if ($('#phone-home-clock')) $('#phone-home-clock').textContent = t;
   if ($('#phone-home-date')) $('#phone-home-date').textContent = d;
 }
 setInterval(updateClock, 1000); updateClock();
 
-/* ============ AUDIO ENGINE ============ */
+/* ============ AUDIO ENGINE (FIXED) ============ */
 class AudioEngine {
   constructor() {
     const AC = window.AudioContext || window.webkitAudioContext;
     this.ctx = new AC();
     
+    // Safeguard volume
+    let v = typeof state.volume === 'number' && !isNaN(state.volume) ? state.volume : 0.6;
+    v = Math.max(0, Math.min(1, v));
+    state.volume = v;
+
     this.master = this.ctx.createGain();
-    this.master.gain.value = state.volume;
+    this.master.gain.value = v;
     
     this.comp = this.ctx.createDynamicsCompressor();
     this.comp.threshold.value = -18;
@@ -102,7 +102,6 @@ class AudioEngine {
     this.comp.ratio.value = 4;
     this.comp.attack.value = 0.003;
     this.comp.release.value = 0.25;
-
     this.master.connect(this.comp);
     this.comp.connect(this.ctx.destination);
 
@@ -130,8 +129,24 @@ class AudioEngine {
     this.master.connect(this.analyser);
   }
 
-  resume() { if (this.ctx.state === 'suspended') this.ctx.resume(); }
-  setVolume(v) { this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
+  async resume() {
+    if (this.ctx.state === 'suspended') {
+      try {
+        await this.ctx.resume();
+      } catch (e) {
+        console.warn('[AudioEngine] Resume failed:', e);
+      }
+    }
+    console.log('[AudioEngine] state:', this.ctx.state, 'sampleRate:', this.ctx.sampleRate);
+    return this.ctx.state;
+  }
+
+  setVolume(v) {
+    let vol = typeof v === 'number' ? v : 0.6;
+    vol = Math.max(0, Math.min(1, vol));
+    state.volume = vol;
+    this.master.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.02);
+  }
 
   _makeIR(duration, decay) {
     const rate = this.ctx.sampleRate;
@@ -264,7 +279,7 @@ class AudioEngine {
 let AE = null;
 function getAE() { if (!AE) AE = new AudioEngine(); return AE; }
 
-/* ============ SEQUENCER ============ */
+/* ============ SEQUENCER (FIXED) ============ */
 const TRACKS = [
   { 
     name: 'Neon Drift', artist: 'Synthwave', bpm: 110, icon: '🌆', c1: '#8b5cf6', c2: '#22d3ee', swing: 0.1,
@@ -333,7 +348,6 @@ class Sequencer {
   scheduleNote(beatNumber, time) {
     const tr = this.track;
     const ae = getAE();
-
     let swingOffset = 0;
     if (beatNumber % 2 !== 0) {
       swingOffset = (60.0 / tr.bpm) * 0.25 * (tr.swing || 0);
@@ -366,7 +380,13 @@ class Sequencer {
 
   draw() {
     if (!this.isPlaying) return;
-    const time = getAE().ctx.currentTime;
+    const ae = AE;
+    if (!ae || ae.ctx.state !== 'running') {
+      if (ae) ae.resume();
+      this.timerID = setTimeout(() => this.draw(), this.lookahead);
+      return;
+    }
+    const time = ae.ctx.currentTime;
     while (this.nextNoteTime < time + this.scheduleAheadTime) {
       this.scheduleNote(this.current16thNote, this.nextNoteTime);
       this.nextNote();
@@ -374,15 +394,33 @@ class Sequencer {
     this.timerID = setTimeout(() => this.draw(), this.lookahead);
   }
 
-  start() {
-    const ae = getAE();
-    ae.resume();
-    this.isPlaying = true;
-    this.current16thNote = 0;
-    this.nextNoteTime = ae.ctx.currentTime + 0.05;
-    this.draw();
-    this.updateUI();
-    this.vizLoop();
+  async start() {
+    try {
+      const ae = getAE();
+      const ctxState = await ae.resume();
+      
+      if (ctxState !== 'running') {
+        toast('Аудио не запустилось. Нажми ещё раз.', '⚠️');
+        return;
+      }
+
+      if (state.volume === 0) {
+        state.volume = 0.6;
+        ae.setVolume(0.6);
+        save();
+      }
+
+      this.isPlaying = true;
+      this.current16thNote = 0;
+      this.nextNoteTime = ae.ctx.currentTime + 0.1;
+      this.draw();
+      this.updateUI();
+      this.vizLoop();
+    } catch (e) {
+      console.error('[Sequencer] start error:', e);
+      this.isPlaying = false;
+      this.updateUI();
+    }
   }
 
   stop() {
@@ -396,19 +434,19 @@ class Sequencer {
   
   next() {
     this.currentTrack = (this.currentTrack + 1) % TRACKS.length;
-    if (this.isPlaying) { this.current16thNote = 0; this.nextNoteTime = getAE().ctx.currentTime + 0.05; }
+    if (this.isPlaying) { this.current16thNote = 0; this.nextNoteTime = getAE().ctx.currentTime + 0.1; }
     this.updateUI();
   }
   
   prev() {
     this.currentTrack = (this.currentTrack - 1 + TRACKS.length) % TRACKS.length;
-    if (this.isPlaying) { this.current16thNote = 0; this.nextNoteTime = getAE().ctx.currentTime + 0.05; }
+    if (this.isPlaying) { this.current16thNote = 0; this.nextNoteTime = getAE().ctx.currentTime + 0.1; }
     this.updateUI();
   }
   
   select(i) {
     this.currentTrack = i;
-    if (this.isPlaying) { this.current16thNote = 0; this.nextNoteTime = getAE().ctx.currentTime + 0.05; }
+    if (this.isPlaying) { this.current16thNote = 0; this.nextNoteTime = getAE().ctx.currentTime + 0.1; }
     else this.start();
     this.updateUI();
   }
@@ -474,9 +512,16 @@ function renderMusic() {
   </div>`;
 }
 function initMusic() { getAE().resume(); player.updateUI(); if (player.isPlaying) player.vizLoop(); addCleanup(() => { cancelAnimationFrame(player.vizRaf); }); }
-function setVolume(v) { state.volume = +v; save(); if (AE) AE.setVolume(+v); }
+function setVolume(v) {
+  let vol = parseFloat(v);
+  if (isNaN(vol)) vol = 0.6;
+  vol = Math.max(0, Math.min(1, vol));
+  state.volume = vol;
+  save();
+  if (AE) AE.setVolume(vol);
+}
 
-/* ============ VPN APP ============ */
+/* ============ VPN ============ */
 const VPN_SERVERS = [
   { flag: '🇳🇱', city: 'Амстердам', country: 'Нидерланды', ping: 23 },
   { flag: '🇩🇪', city: 'Франкфурт', country: 'Германия', ping: 17 },
@@ -485,7 +530,6 @@ const VPN_SERVERS = [
   { flag: '🇯🇵', city: 'Токио', country: 'Япония', ping: 182 }
 ];
 let vpnInterval = null, vpnSince = null;
-
 function renderVPN() {
   const on = state.vpnConnected || false;
   return `<div class="vpn-hero"><div class="vpn-orb ${on ? 'on' : ''}" id="vpn-orb"><button class="vpn-power" id="vpn-power">⏻</button></div><div class="vpn-state" id="vpn-state">${on ? 'Защищено' : 'Не защищено'}</div><div class="vpn-sub" id="vpn-sub">${on ? 'Трафик зашифрован' : 'Ваш IP виден'}</div></div>
@@ -498,8 +542,7 @@ function toggleVPN() {
   state.vpnConnected = !state.vpnConnected;
   if (state.vpnConnected) { vpnSince = Date.now(); toast('VPN подключён', '🛡️'); haptic(20); }
   else { vpnSince = null; toast('VPN отключён', '⚠️'); }
-  save();
-  startVPNTicker(); refreshVPN();
+  save(); startVPNTicker(); refreshVPN();
 }
 function selectServer(i) { state.vpnServer = i; save(); openApp('vpn'); }
 function startVPNTicker() { clearInterval(vpnInterval); updateVPNTicker(); updateVPNStats(); if (state.vpnConnected) vpnInterval = setInterval(() => { updateVPNTicker(); updateVPNStats(); }, 1000); }
@@ -521,7 +564,7 @@ function updateVPNTicker() {
 }
 function updateVPNStats() { if (!$('#vpn-dl')) return; if (state.vpnConnected) { $('#vpn-dl').textContent = rand(60, 95); $('#vpn-ul').textContent = rand(20, 45); } else { $('#vpn-dl').textContent = '0'; $('#vpn-ul').textContent = '0'; } }
 
-/* ============ WEATHER APP ============ */
+/* ============ WEATHER ============ */
 const WEATHER_CITIES = [
   { name: 'Москва', flag: '🇷🇺', base: 9, hum: 64 }, { name: 'Санкт-Петербург', flag: '🇷🇺', base: 7, hum: 78 },
   { name: 'Сочи', flag: '🇷🇺', base: 21, hum: 70 }, { name: 'Екатеринбург', flag: '🇷🇺', base: 5, hum: 58 },
@@ -557,7 +600,7 @@ function renderWeather() {
 }
 function setWeatherCity(i) { state.weatherCity = i; save(); openApp('weather'); }
 
-/* ============ CHAT APP ============ */
+/* ============ CHAT ============ */
 const CONTACTS = [
   { id: 'gravel', name: 'Гравий Иванов', avatar: '🪨', color: '#8b5cf6' },
   { id: 'kira', name: 'Кира', avatar: '🦊', color: '#ec4899' },
@@ -604,7 +647,7 @@ function sendChat() {
   setTimeout(() => { if (!state.chats[id]) return; state.chats[id].push({ from: 'them', text: pick(REPLY_POOL[id] || ['👍']), time: nowTime() }); save(); refreshChat(); }, 900 + Math.random() * 1000);
 }
 
-/* ============ AI APP ============ */
+/* ============ AI ============ */
 const JOKES = ['Почему VPN не ходит в спортзал? Потому что качает трафик.', 'Мой интернет уже в будущем и вернулся.', '— Как называется камень, который всё знает? — Щебень-эрудит.', 'Программист ставит VPN. Теперь его не видит никто.', '— Почему пакеты не ссорятся? — Всегда по маршруту.', 'Мой пароль — «12345». Шучу, AES-256.', 'Что сказал файрвол? «Я всё видел»', 'Щебень VPN такой приватный, что даже я не знаю, кто ты.'];
 let aiTyping = false, aiTimer = null;
 function ensureAI() { if (!state.ai || !state.ai.length) state.ai = [{ role: 'ai', text: 'Привет! Я Щебень AI. Спроси про тарифы, VPN, погоду, синтезатор или попроси посчитать.' }]; }
@@ -643,7 +686,7 @@ function aiReply(input) {
   return pick(['Спроси про VPN, тарифы или погоду.', 'Давай проще: VPN, погода, музыка.', 'Могу посчитать пример.']);
 }
 
-/* ============ BOTS APP ============ */
+/* ============ BOTS ============ */
 let botView = null, jokeIndex = 0;
 const PHRASES = [{ ru: 'Привет, как дела?', en: 'Hi, how are you?' }, { ru: 'Мне нужен VPN', en: 'I need a VPN' }, { ru: 'Где ближайший сервер?', en: 'Where is the nearest server?' }, { ru: 'Спасибо за помощь', en: 'Thank you for your help' }, { ru: 'Сколько это стоит?', en: 'How much does it cost?' }, { ru: 'До встречи', en: 'See you later' }];
 function renderBots() {
@@ -671,7 +714,7 @@ function openBot(v) { botView = v; openApp('bots'); }
 function backBots() { botView = null; openApp('bots'); }
 function nextJoke() { jokeIndex = (jokeIndex + 1) % JOKES.length; if (state.currentApp === 'bots') openApp('bots'); }
 
-/* ============ GAMES APP ============ */
+/* ============ GAMES ============ */
 let gameView = null;
 let snakeCtx = null, snakeTimer = null, snakeState = null, keyHandler = null;
 let ttt = { board: Array(9).fill(''), over: false, msg: '' };
@@ -712,7 +755,6 @@ function initGames() {
   if (gameView === 'g2048') initG2048();
 }
 
-/* --- Snake --- */
 function initSnake() {
   const cv = $('#snake-canvas'); if (!cv) return;
   snakeCtx = cv.getContext('2d');
@@ -781,7 +823,6 @@ function drawSnake(dead = false) {
   if (dead) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, 300, 300); ctx.fillStyle = '#fff'; ctx.font = '700 20px "Space Grotesk"'; ctx.textAlign = 'center'; ctx.fillText('Игра окончена', 150, 145); ctx.font = '500 14px Inter'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText('Счёт: ' + snakeState.score, 150, 170); }
 }
 
-/* --- TTT --- */
 const TTT_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function tttWinner(b) { for (const [a, c, d] of TTT_LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.every(Boolean) ? 'draw' : null; }
 function tttFindWin(b, p) { for (const line of TTT_LINES) { const vals = line.map(i => b[i]); if (vals.filter(v => v === p).length === 2 && vals.includes('')) return line[vals.indexOf('')]; } return null; }
@@ -807,7 +848,6 @@ function finishTTT(w) {
 }
 function resetTTT() { ttt = { board: Array(9).fill(''), over: false, msg: '' }; refreshGames(); }
 
-/* --- Reaction --- */
 function initReaction() {
   const area = $('#react-area'); if (!area) return;
   area.onclick = reactClick;
@@ -839,7 +879,6 @@ function reactClick() {
   }
 }
 
-/* --- 2048 --- */
 function initG2048() {
   if (!g2048.board.length) resetG2048(true);
   g2048Keys = e => {
@@ -901,7 +940,7 @@ function canG2048Move() {
   return false;
 }
 
-/* ============ SYNTH APP ============ */
+/* ============ SYNTH ============ */
 let synthWave = 'sawtooth', synthAttack = 0.01, synthRelease = 0.2;
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 function renderSynth() {
@@ -922,11 +961,11 @@ function initSynth() { getAE().resume(); }
 function setSynthWave(w) { synthWave = w; openApp('synth'); }
 function playSynthNote(midi, el) {
   const ae = getAE(); ae.resume();
-  ae.playPad(ae.ctx.currentTime, [midi], 0.5, 0.15); // Using playPad for simple tone
+  ae.playPad(ae.ctx.currentTime, [midi], 0.5, 0.15);
   if (el) { el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 200); }
 }
 
-/* ============ DRUM APP ============ */
+/* ============ DRUM ============ */
 let drumBpm = 120, drumPlaying = false, drumStep = 0, drumTimer = null;
 let drumPattern = {
   kick: [true, false, false, false, true, false, false, false],
@@ -957,7 +996,7 @@ function toggleDrumPlay() {
       if (drumPattern.kick[drumStep]) ae.playKick(t);
       if (drumPattern.snare[drumStep]) ae.playSnare(t);
       if (drumPattern.hat[drumStep]) ae.playHat(t);
-      if (drumPattern.clap[drumStep]) ae.playSnare(t, 0.5); // Using snare as clap
+      if (drumPattern.clap[drumStep]) ae.playSnare(t, 0.5);
       $$('.drum-cell').forEach(c => c.classList.toggle('playhead', +c.dataset.col === drumStep));
       drumStep = (drumStep + 1) % 8;
     }, stepMs);
@@ -965,7 +1004,7 @@ function toggleDrumPlay() {
   const b = $('#drum-play'); if (b) { b.textContent = drumPlaying ? '⏸ Пауза' : '▶ Играть'; b.classList.toggle('play', !drumPlaying); }
 }
 
-/* ============ DRAW APP ============ */
+/* ============ DRAW ============ */
 let drawColor = '#8b5cf6', drawSize = 6, drawMode = 'brush';
 function renderDraw() {
   return `<div class="p-h1">Рисовалка</div>
@@ -1000,7 +1039,7 @@ function initDraw() {
 function setDrawMode(m) { drawMode = m; openApp('draw'); }
 function clearDraw() { const cv = $('#draw-canvas'); if (!cv) return; const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height); }
 
-/* ============ TODO APP ============ */
+/* ============ TODO ============ */
 function renderTodo() {
   const todos = state.todos || [];
   return `<div class="p-h1">Задачи</div><div class="p-sub">${todos.filter(t => !t.done).length} активных</div>
@@ -1012,7 +1051,7 @@ function addTodo() { const i = $('#todo-input'); if (!i) return; const text = i.
 function toggleTodo(i) { if (state.todos[i]) { state.todos[i].done = !state.todos[i].done; save(); openApp('todo'); } }
 function deleteTodo(i) { state.todos.splice(i, 1); save(); openApp('todo'); }
 
-/* ============ TIMER APP ============ */
+/* ============ TIMER ============ */
 let timerInterval = null, timerState = { running: false, elapsed: 0, mode: 'stopwatch', target: 0, laps: [], startAt: 0 };
 function formatTimer(ms) { const total = Math.floor(ms / 1000); const h = Math.floor(total / 3600), m = Math.floor(total / 60) % 60, s = total % 60; const cs = Math.floor((ms % 1000) / 10); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`; }
 function renderTimer() {
@@ -1035,7 +1074,7 @@ function chime() {
   try { ensureFx(); if (fx.state === 'suspended') fx.resume(); [0, 0.15, 0.3].forEach((delay, i) => { const o = fx.createOscillator(), g = fx.createGain(); o.frequency.value = 880 + i * 220; g.gain.setValueAtTime(0, fx.currentTime + delay); g.gain.linearRampToValueAtTime(0.2, fx.currentTime + delay + 0.02); g.gain.exponentialRampToValueAtTime(0.001, fx.currentTime + delay + 0.3); o.connect(g); g.connect(fx.destination); o.start(fx.currentTime + delay); o.stop(fx.currentTime + delay + 0.35); }); haptic([50, 50, 50]); } catch (e) {}
 }
 
-/* ============ TERMINAL APP ============ */
+/* ============ TERMINAL ============ */
 let terminalHistory = [];
 function renderTerminal() {
   return `<div class="p-h1">Терминал</div><div class="terminal"><div class="terminal-output" id="term-output"><div class="term-line term-dim">Щебень Terminal v1.0. Напиши 'help'.</div>${terminalHistory.join('')}</div><div class="terminal-input-row"><span class="terminal-prompt">➜</span><input class="terminal-input" id="term-input" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')termRun()"></div></div>`;
@@ -1067,13 +1106,13 @@ function termRun() {
   const i2 = $('#term-input'); if (i2) i2.focus();
 }
 
-/* ============ FLASHLIGHT APP ============ */
+/* ============ FLASHLIGHT ============ */
 let flashlightOn = false;
 function renderFlashlight() { return `<div class="flashlight ${flashlightOn ? 'on' : ''}" id="flashlight-view"><div class="fl-title">${flashlightOn ? 'ВКЛ' : 'ВЫКЛ'}</div><button class="fl-big-btn" onclick="toggleFlashlight()">${flashlightOn ? '💡' : '🔦'}</button><input type="range" min="10" max="100" value="100" class="fl-slider" id="fl-slider"></div>`; }
 function initFlashlight() { addCleanup(() => { flashlightOn = false; }); }
 function toggleFlashlight() { flashlightOn = !flashlightOn; openApp('flashlight'); haptic(20); }
 
-/* ============ MATRIX APP ============ */
+/* ============ MATRIX ============ */
 let matrixRaf = 0;
 function renderMatrix() { return `<div class="p-h1">Матрица</div><div class="matrix-app"><canvas id="matrix-canvas"></canvas><div class="matrix-hint">Wake up, Neo...</div></div><button class="btn-soft" onclick="openApp('matrix')">Перезапустить</button>`; }
 function initMatrix() {
@@ -1096,7 +1135,7 @@ function initMatrix() {
   addCleanup(() => cancelAnimationFrame(matrixRaf));
 }
 
-/* ============ VAULT APP ============ */
+/* ============ VAULT ============ */
 function renderVault() {
   return `<div class="p-h1">Сейф паролей</div><div class="p-sub">Генератор на crypto</div>
   <div class="card"><input class="pass-out" id="vault-out" readonly value="">
@@ -1120,7 +1159,7 @@ function genPassword(silent) {
 }
 function copyPassword() { const el = $('#vault-out'); if (!el || !el.value) return; if (navigator.clipboard) navigator.clipboard.writeText(el.value).then(() => toast('Скопировано', '📋')).catch(() => {}); else { el.select(); document.execCommand('copy'); toast('Скопировано', '📋'); } }
 
-/* ============ SPEEDTEST APP ============ */
+/* ============ SPEEDTEST ============ */
 let speedTimer = null;
 function renderSpeed() {
   return `<div class="p-h1">Спидтест</div><div class="p-sub">Проверка соединения</div>
@@ -1147,7 +1186,7 @@ function finishSpeed() {
   toast('Спидтест завершён', '📈');
 }
 
-/* ============ NOTES APP ============ */
+/* ============ NOTES ============ */
 function renderNotes() {
   return `<div class="p-h1">Заметки</div><div class="p-sub">Автосохранение</div>
   <textarea class="note-area" id="note-ta" placeholder="Пиши здесь..."></textarea>
@@ -1163,7 +1202,7 @@ function initNotes() {
 }
 function clearNote() { state.notes = ''; save(); openApp('notes'); }
 
-/* ============ CALC APP ============ */
+/* ============ CALC ============ */
 let calcExpr = '';
 function renderCalc() {
   const btns = ['C', '(', ')', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='];
@@ -1178,7 +1217,7 @@ function calcPress(b) {
   const d = $('#calc-display'); if (d) d.textContent = calcExpr || '0';
 }
 
-/* ============ SETTINGS APP ============ */
+/* ============ SETTINGS ============ */
 function renderSettings() {
   const used = (JSON.stringify(state).length / 1024).toFixed(1);
   const planName = state.plan === 'free' ? 'FREE' : state.plan === 'pro' ? 'PRO' : 'ULTRA';
@@ -1191,7 +1230,7 @@ function renderSettings() {
 }
 function resetAll() { if (!confirm('Сбросить все настройки?')) return; localStorage.removeItem(STORAGE_KEY); location.reload(); }
 
-/* ============ CAMERA APP ============ */
+/* ============ CAMERA ============ */
 let cameraStream = null;
 function renderCamera() {
   return `<div class="p-h1">Камера</div><div class="camera-app"><div class="camera-view"><video id="camera-video" autoplay playsinline muted></video><div class="cam-overlay"></div></div><div class="camera-hint" id="camera-hint">Разреши доступ к камере</div><button class="camera-shutter" onclick="takeSnap()"></button></div>`;
@@ -1216,7 +1255,7 @@ function takeSnap() {
   save(); toast('Снимок сохранён', '📸'); haptic(15); flashScreen();
 }
 
-/* ============ GALLERY APP ============ */
+/* ============ GALLERY ============ */
 function renderGallery() {
   if (!state.photos || !state.photos.length) return `<div class="p-h1">Галерея</div><div class="gallery-empty"><div class="big-emoji">📷</div><div>Пока пусто</div><div style="font-size:11.5px">Сделай снимок в «Камере»</div></div>`;
   return `<div class="p-h1">Галерея</div><div class="p-sub">${state.photos.length} фото</div><div class="gallery-grid">${state.photos.map((p, i) => `<img class="gallery-photo" src="${p.data}" onclick="viewPhoto(${i})" alt="">`).join('')}</div><button class="btn-soft" style="color:#ff9a9a" onclick="clearPhotos()">Удалить все</button>`;
@@ -1231,7 +1270,7 @@ function viewPhoto(i) {
 function deletePhoto(i) { state.photos.splice(i, 1); save(); openApp('gallery'); }
 function clearPhotos() { if (!confirm('Удалить все снимки?')) return; state.photos = []; save(); openApp('gallery'); }
 
-/* ============ RECORDER APP ============ */
+/* ============ RECORDER ============ */
 let mediaRecorder = null, recChunks = [], recStream = null, recTimer = null, recSeconds = 0, recRaf = 0;
 let recordings = [];
 function renderRecorder() {
@@ -1295,7 +1334,7 @@ async function toggleRecording() {
   } catch (e) { toast('Нет доступа к микрофону', '⚠️'); }
 }
 
-/* ============ APPS REGISTRY ============ */
+/* ============ APPS ============ */
 const APPS = {
   vpn: { name: 'VPN', icon: '🛡️', render: renderVPN, init: initVPN },
   music: { name: 'Музыка', icon: '🎵', render: renderMusic, init: initMusic },
@@ -1324,7 +1363,7 @@ const APPS = {
 const APP_ORDER = ['vpn', 'music', 'synth', 'drum', 'camera', 'gallery', 'recorder', 'weather', 'chat', 'ai', 'bots', 'games', 'draw', 'todo', 'timer', 'terminal', 'flashlight', 'matrix', 'calc', 'notes', 'vault', 'speed', 'settings'];
 const DOCK = ['vpn', 'music', 'camera', 'chat'];
 
-/* ============ PHONE LOGIC ============ */
+/* ============ PHONE ============ */
 let cleanups = [];
 function addCleanup(fn) { cleanups.push(fn); }
 function runCleanups() { cleanups.forEach(f => { try { f(); } catch (e) {} }); cleanups = []; }
@@ -1407,11 +1446,17 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => { if (e.target.id === 'palette-input') renderPalette(e.target.value); });
 function updatePaletteActive() { $$('.palette-item').forEach((b, i) => b.classList.toggle('active', i === paletteActive)); const active = $$('.palette-item')[paletteActive]; if (active) active.scrollIntoView({ block: 'nearest' }); }
 
-/* ============ INIT ============ */
+/* ============ BOOT ============ */
 function boot() {
   ensureChats();
   ensureAI();
   applyVisuals();
   renderHome();
+  
+  const warmup = () => {
+    try { getAE().resume().catch(()=>{}); } catch (e) {}
+  };
+  document.addEventListener('click', warmup, { once: true });
+  document.addEventListener('touchstart', warmup, { once: true });
 }
 boot();
