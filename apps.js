@@ -39,6 +39,10 @@ try {
   const saved = JSON.parse(localStorage.getItem('scheben_os_v19') || '{}');
   Object.assign(state, saved);
 } catch (e) {}
+
+if (typeof state.wallpaper === 'number') state.wallpaper = 'wall-' + state.wallpaper;
+if (!state.wallpaper) state.wallpaper = 'wall-1';
+if (!state.iconSize) state.iconSize = 'normal';
 function save() {
   try { localStorage.setItem('scheben_os_v19', JSON.stringify(state)); } catch (e) {}
 }

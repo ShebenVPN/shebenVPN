@@ -32,8 +32,10 @@ function applyWallpaper() {
   cancelAnimationFrame(wallpaperRaf);
   wallpaperRaf = 0;
   scr.querySelectorAll('.wallpaper-layer, .wallpaper-canvas').forEach(el => el.remove());
-  scr.className = 'phone-screen ' + (state.wallpaper || 'wall-1');
-  const wp = WALLPAPERS.find(w => w.id === state.wallpaper);
+  const wpId = state.wallpaper || 'wall-1';
+  const cssClass = String(wpId).startsWith('wall-') ? wpId : 'wall-' + wpId;
+  scr.className = 'phone-screen ' + cssClass;
+  const wp = WALLPAPERS.find(w => w.id === wpId);
   if (!wp) return;
   if (wp.type === 'css') {
     const layer = document.createElement('div');
@@ -198,5 +200,17 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'palette-input') renderPalette(e.target.value); });
 
-function boot() { applyTheme(); renderHome(); updateSettingsUI(); }
-boot();
+function boot() {
+  if (typeof renderHome !== 'function' || typeof state === 'undefined') {
+    setTimeout(boot, 30);
+    return;
+  }
+  applyTheme();
+  renderHome();
+  updateSettingsUI();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
