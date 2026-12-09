@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Щебень OS — Полноценная ОС в браузере</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Roboto:wght@400;500;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;700&family=Sofia+Sans:wght@400;500;600;700&family=Cinzel:wght@400;500;700&family=Poppins:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -16,6 +16,8 @@
 
 <div class="bg-aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-pattern" aria-hidden="true"></div>
+<canvas class="bg-canvas" id="bg-canvas" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 
 <nav class="navbar">
@@ -32,7 +34,7 @@
 
 <main>
   <header class="hero reveal" id="top">
-    <div class="hero-badge"><span class="pill">v19</span> Полноценная ОС в браузере</div>
+    <div class="hero-badge"><span class="pill">v20</span> Полноценная ОС в браузере</div>
     <h1>Твоя цифровая<br><span class="grad">вселенная</span></h1>
     <p class="lead">35+ приложений, реальные API, шифрование AES-256, камера, диктофон и глубокая кастомизация. Всё работает в реальном времени.</p>
     <div class="hero-cta">
@@ -43,7 +45,7 @@
       <div class="hs"><b>35+</b><span>приложений</span></div>
       <div class="hs"><b>12</b><span>реальных API</span></div>
       <div class="hs"><b>16</b><span>тем оформления</span></div>
-      <div class="hs"><b>0</b><span>логов</span></div>
+      <div class="hs"><b>11</b><span>фонов</span></div>
     </div>
   </header>
 
@@ -65,13 +67,13 @@
       <div class="bento-card span2"><div class="bento-icon">💱</div><h3>Курсы валют</h3><p>Актуальные курсы через Open ER API.</p></div>
       <div class="bento-card span2"><div class="bento-icon">🌐</div><h3>Онлайн-чат</h3><p>Общение с друзьями через глобальный сервер.</p></div>
       <div class="bento-card span2"><div class="bento-icon">📈</div><h3>Крипто</h3><p>Курсы BTC, ETH, SOL через CoinGecko.</p></div>
-      <div class="bento-card span3"><div class="bento-icon">🔒</div><h3>Шифровальщик</h3><p>AES-GCM через Web Crypto API.</p></div>
-      <div class="bento-card span3"><div class="bento-icon">🔳</div><h3>QR-генератор</h3><p>Мгновенные QR-коды для ссылок и текста.</p></div>
+      <div class="bento-card span3"><div class="bento-icon">✋</div><h3>Перетаскивание</h3><p>Зажми приложение и перемести — порядок сохранится.</p></div>
+      <div class="bento-card span3"><div class="bento-icon">🎨</div><h3>11 фонов</h3><p>Аврора, частицы, звёзды, матрица, сетка и другие.</p></div>
     </div>
   </section>
 
   <section id="phone" class="section reveal">
-    <div class="section-head"><h2>Попробуй <span class="grad">ЩебеньPhone</span></h2><p>35+ приложений. ⛶ — полный экран, Ctrl+K — поиск.</p></div>
+    <div class="section-head"><h2>Попробуй <span class="grad">ЩебеньPhone</span></h2><p>Свайпай для переключения страниц. Зажми иконку — переместить.</p></div>
     <div class="phone-container">
       <div class="phone-glow"></div>
       <div class="phone-wrap" id="phone-wrap">
@@ -178,7 +180,8 @@
       <div class="settings-title">Анимации</div>
       <div class="set-row" id="anim-row"></div>
     </div>
-    <button class="btn btn-ghost" style="margin-top:16px;width:100%" onclick="toggleThemeModal(false)">Закрыть</button>
+    <button class="btn btn-ghost" style="margin-top:16px;width:100%" onclick="resetAppOrder()">🔄 Сбросить раскладку</button>
+    <button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="toggleThemeModal(false)">Закрыть</button>
   </div>
 </div>
 
