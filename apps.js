@@ -1,3 +1,48 @@
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function nowTime() { return new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+function nowDate() { return new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function haptic(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+function flashScreen() {
+  const f = document.createElement('div');
+  f.className = 'flash-effect';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 450);
+}
+let toastTimer = null;
+function toast(text, icon = '') {
+  let el = document.getElementById('toast-el');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast-el';
+    el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = (icon ? icon + ' ' : '') + text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+let state = {
+  vpnConnected: false, vpnServer: 0, volume: 0.6, currentApp: null,
+  theme: 'violet', font: 'inter', radius: 'round', density: 'comfortable',
+  anim: 'on', iconStyle: 'squircle', bgPattern: 'aurora', glass: 'medium',
+  textScale: 'normal', accentColor: '#8b5cf6', wallpaper: 'wall-1',
+  case: 'black', plan: 'free', photos: [], notes: '', todos: [],
+  iconSize: 'normal'
+};
+try {
+  const saved = JSON.parse(localStorage.getItem('scheben_os_v19') || '{}');
+  Object.assign(state, saved);
+} catch (e) {}
+function save() {
+  try { localStorage.setItem('scheben_os_v19', JSON.stringify(state)); } catch (e) {}
+}
+
 const VPN_SERVERS = [
   { flag: '🇳🇱', city: 'Амстердам', country: 'Нидерланды', ping: 23 },
   { flag: '🇩🇪', city: 'Франкфурт', country: 'Германия', ping: 17 },
@@ -6,6 +51,7 @@ const VPN_SERVERS = [
   { flag: '🇯🇵', city: 'Токио', country: 'Япония', ping: 182 }
 ];
 let vpnInterval = null, vpnSince = null;
+
 function renderVPN() {
   const on = state.vpnConnected || false;
   return `<div class="vpn-hero"><div class="vpn-orb ${on ? 'on' : ''}" id="vpn-orb"><button class="vpn-power" id="vpn-power">⏻</button></div><div class="vpn-state" id="vpn-state">${on ? 'Защищено' : 'Не защищено'}</div><div class="vpn-sub" id="vpn-sub">${on ? 'Трафик зашифрован' : 'Ваш IP виден'}</div></div>
@@ -113,14 +159,25 @@ let matrixRaf = 0;
 function renderMatrix() { return `<div class="p-h1">Матрица</div><div class="matrix-app"><canvas id="matrix-canvas"></canvas><div class="matrix-hint">Wake up, Neo...</div></div>`; }
 function initMatrix() { const c = $('#matrix-canvas'); if (!c) return; const rect = c.parentElement.getBoundingClientRect(); c.width = rect.width * 2; c.height = rect.height * 2; c.style.width = rect.width + 'px'; c.style.height = rect.height + 'px'; const ctx = c.getContext('2d'); const cols = Math.floor(c.width / 28); const ypos = Array(cols).fill(0); const chars = 'ЩЕБЕНЬVPN01アカサタナ'.split(''); const draw = () => { ctx.fillStyle = 'rgba(0,0,0,.06)'; ctx.fillRect(0, 0, c.width, c.height); ctx.font = '24px monospace'; ctx.fillStyle = '#00ff41'; for (let i = 0; i < ypos.length; i++) { ctx.fillText(pick(chars), i * 28, ypos[i] * 28); if (ypos[i] * 28 > c.height && Math.random() > 0.975) ypos[i] = 0; ypos[i]++; } matrixRaf = requestAnimationFrame(draw); }; draw(); addCleanup(() => cancelAnimationFrame(matrixRaf)); }
 
-function renderSettings() { const used = (JSON.stringify(state).length / 1024).toFixed(1); return `<div class="p-h1">Настройки</div><div class="card"><div class="card-title">Тариф</div><div style="display:flex;align-items:center;justify-content:space-between"><b style="color:#fff">${state.plan.toUpperCase()}</b><button class="btn-soft" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'});toggleFullscreen(false)">Сменить</button></div></div><div class="card"><div class="card-title">Тема</div><div class="set-row">${['violet','pink','lime','ice','gold','mint','rose','sky','matrix','sunset','ocean','cyberpunk','crimson','amethyst','midnight','forest'].map(t => `<button class="${state.theme === t ? 'active' : ''}" onclick="setTheme('${t}')">${t}</button>`).join('')}</div></div><div class="card"><div class="card-title">Шрифт</div><div class="set-row">${['inter','roboto','montserrat','mono','playfair','sofia','cinzel','poppins','nunito'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('')}</div></div><div class="card"><div class="card-title">Радиус</div><div class="set-row">${['sharp','soft','round','pill'].map(r => `<button class="${state.radius === r ? 'active' : ''}" onclick="setRadius('${r}')">${r}</button>`).join('')}</div></div><div class="card"><div class="card-title">Плотность</div><div class="set-row">${['compact','comfortable','spacious'].map(d => `<button class="${state.density === d ? 'active' : ''}" onclick="setDensity('${d}')">${d}</button>`).join('')}</div></div><div class="card"><div class="card-title">Анимации</div><div class="set-row">${['on','off'].map(a => `<button class="${state.anim === a ? 'active' : ''}" onclick="setAnim('${a}')">${a}</button>`).join('')}</div></div><div class="card"><div class="card-title">Данные</div><div class="p-sub">Использовано: ${used} КБ</div><button class="btn-soft" style="width:100%;color:#ff9a9a" onclick="resetAll()">Сбросить всё</button></div>`; }
-function resetAll() { if (!confirm('Сбросить все настройки?')) return; localStorage.removeItem('scheben_os_v20'); location.reload(); }
+function renderSettings() {
+  const used = (JSON.stringify(state).length / 1024).toFixed(1);
+  return `<div class="p-h1">Настройки</div>
+  <div class="card"><div class="card-title">Тариф</div><div style="display:flex;align-items:center;justify-content:space-between"><b style="color:#fff">${state.plan.toUpperCase()}</b><button class="btn-soft" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'});toggleFullscreen(false)">Сменить</button></div></div>
+  <div class="card"><div class="card-title">Тема</div><div class="set-row">${['violet','pink','lime','ice','gold','mint','rose','sky','matrix','sunset','ocean','cyberpunk','crimson','amethyst','midnight','forest'].map(t => `<button class="${state.theme === t ? 'active' : ''}" onclick="setTheme('${t}')">${t}</button>`).join('')}</div></div>
+  <div class="card"><div class="card-title">Шрифт</div><div class="set-row">${['inter','roboto','montserrat','mono','playfair','sofia','cinzel','poppins','nunito'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('')}</div></div>
+  <div class="card"><div class="card-title">Размер иконок</div><div class="set-row">${['small','normal','large','xlarge'].map(s => `<button class="${state.iconSize === s ? 'active' : ''}" onclick="setIconSize('${s}')">${s}</button>`).join('')}</div></div>
+  <div class="card"><div class="card-title">Радиус</div><div class="set-row">${['sharp','soft','round','pill'].map(r => `<button class="${state.radius === r ? 'active' : ''}" onclick="setRadius('${r}')">${r}</button>`).join('')}</div></div>
+  <div class="card"><div class="card-title">Плотность</div><div class="set-row">${['compact','comfortable','spacious'].map(d => `<button class="${state.density === d ? 'active' : ''}" onclick="setDensity('${d}')">${d}</button>`).join('')}</div></div>
+  <div class="card"><div class="card-title">Анимации</div><div class="set-row">${['on','off'].map(a => `<button class="${state.anim === a ? 'active' : ''}" onclick="setAnim('${a}')">${a}</button>`).join('')}</div></div>
+  <div class="card"><div class="card-title">Обои</div><div class="wallpaper-grid">${WALLPAPERS.map(w => `<div class="wallpaper-thumb ${state.wallpaper === w.id ? 'active' : ''}" style="background:${w.preview}" onclick="setWallpaper('${w.id}')" title="${w.name}">${w.animated ? '<span class="wp-anim">✨</span>' : ''}<span class="wp-name">${w.name}</span></div>`).join('')}</div></div>
+  <div class="card"><div class="card-title">Данные</div><div class="p-sub">Использовано: ${used} КБ</div><button class="btn-soft" style="width:100%;color:#ff9a9a" onclick="resetAll()">Сбросить всё</button></div>`;
+}
+function resetAll() { if (!confirm('Сбросить все настройки?')) return; localStorage.removeItem('scheben_os_v19'); location.reload(); }
 
 const chatSub = new EventSource('https://ntfy.sh/scheben_os_global_chat_v1/sse');
 let onlineMessages = [];
 let onlineUsername = localStorage.getItem('scheben_user') || 'Гость_' + Math.floor(Math.random()*1000);
 localStorage.setItem('scheben_user', onlineUsername);
-
 chatSub.onmessage = (e) => {
   try {
     const data = JSON.parse(e.data);
@@ -136,21 +193,30 @@ chatSub.onmessage = (e) => {
     }
   } catch(err) {}
 };
-
 function renderOnlineMsg(m) {
   return `<div class="msg ${m.user === onlineUsername ? 'me' : 'them'}"><div class="bubble"><b style="font-size:9.5px;opacity:.7;display:block;margin-bottom:2px">${esc(m.user)}</b>${esc(m.text)}</div><div class="msg-time">${m.time}</div></div>`;
 }
-
-function renderOnline() { 
+function renderOnline() {
   return `<div class="p-h1">Онлайн-чат</div>
   <div class="p-sub">Ты: <b id="online-me" style="color:var(--violet-neon)">${onlineUsername}</b> <button class="btn-soft" style="padding:4px 8px;font-size:10px;margin-left:8px" onclick="changeName()">Сменить</button></div>
   <div class="online-thread" id="online-thread">${onlineMessages.map(renderOnlineMsg).join('')}</div>
   <div class="chat-input-row"><input id="online-input" placeholder="Сообщение всем..." onkeydown="if(event.key==='Enter')sendOnline()"><button class="send-btn" onclick="sendOnline()">➤</button></div>
-  <div class="p-sub" style="margin-top:8px;font-size:10.5px">💡 Отправь ссылку другу, чтобы он зашёл в этот же чат</div>`; 
+  <div class="p-sub" style="margin-top:8px;font-size:10.5px">💡 Отправь ссылку другу, чтобы он зашёл в этот же чат</div>`;
 }
 function initOnline() { const thread = $('#online-thread'); if (thread) thread.scrollTop = thread.scrollHeight; }
 function changeName() { const n = prompt('Введите ваше имя:', onlineUsername); if (n && n.trim()) { onlineUsername = n.trim(); localStorage.setItem('scheben_user', onlineUsername); openApp('online'); } }
-function sendOnline() { const i = $('#online-input'); if (!i) return; const text = i.value.trim(); if (!text) return; i.value = ''; const m = { user: onlineUsername, text, time: nowTime() }; onlineMessages.push(m); const thread = $('#online-thread'); if (thread) { thread.innerHTML += renderOnlineMsg(m); thread.scrollTop = thread.scrollHeight; } fetch('https://ntfy.sh/scheben_os_global_chat_v1', { method: 'POST', body: JSON.stringify(m) }).catch(()=>{}); }
+function sendOnline() {
+  const i = $('#online-input');
+  if (!i) return;
+  const text = i.value.trim();
+  if (!text) return;
+  i.value = '';
+  const m = { user: onlineUsername, text, time: nowTime() };
+  onlineMessages.push(m);
+  const thread = $('#online-thread');
+  if (thread) { thread.innerHTML += renderOnlineMsg(m); thread.scrollTop = thread.scrollHeight; }
+  fetch('https://ntfy.sh/scheben_os_global_chat_v1', { method: 'POST', body: JSON.stringify(m) }).catch(()=>{});
+}
 
 let mines = { grid: [], w: 10, h: 10, mines: 15, over: false };
 function renderMines() { if (!mines.grid.length) initMines(); return `<div class="p-h1">Сапёр</div><div class="mines-hud"><span>💣 <b>${mines.mines}</b></span><span>${mines.over ? 'Игра окончена' : 'ЛКМ · ПКМ'}</span></div><div class="mines-board" id="mines-board">${renderMinesCells()}</div><button class="btn-soft" style="width:100%" onclick="initMines();openApp('mines')">Новая игра</button>`; }
@@ -161,27 +227,4 @@ function flagMine(e, r, c) { e.preventDefault(); if (mines.over) return; const c
 
 let puzzle = { tiles: [], moves: 0 };
 function renderPuzzle() { if (!puzzle.tiles.length) initPuzzle(); return `<div class="p-h1">Пятнашки</div><div class="mines-hud"><span>Ходы: <b>${puzzle.moves}</b></span><span>${isPuzzleSolved() ? '🏆 Решено!' : 'Собери по порядку'}</span></div><div class="puzzle-board" id="puzzle-board">${renderPuzzleTiles()}</div><button class="btn-soft" style="width:100%" onclick="initPuzzle();openApp('puzzle')">Перемешать</button>`; }
-function renderPuzzleTiles() { return puzzle.tiles.map((v, i) => { if (v === 0) return `<div class="puzzle-tile empty" data-i="${i}"></div>`; return `<div class="puzzle-tile" data-i="${i}" onclick="movePuzzleTile(${i})">${v}</div>`; }).join(''); }
-function initPuzzle() { puzzle = { tiles: Array.from({length:16}, (_,i) => i), moves: 0 }; for (let i = 0; i < 100; i++) { const empty = puzzle.tiles.indexOf(0); const neighbors = getPuzzleNeighbors(empty); const pickIdx = pick(neighbors); [puzzle.tiles[empty], puzzle.tiles[pickIdx]] = [puzzle.tiles[pickIdx], puzzle.tiles[empty]]; } }
-function getPuzzleNeighbors(i) { const r = Math.floor(i/4), c = i%4; const n = []; if (r > 0) n.push(i-4); if (r < 3) n.push(i+4); if (c > 0) n.push(i-1); if (c < 3) n.push(i+1); return n; }
-function movePuzzleTile(i) { const empty = puzzle.tiles.indexOf(0); if (!getPuzzleNeighbors(empty).includes(i)) return; [puzzle.tiles[empty], puzzle.tiles[i]] = [puzzle.tiles[i], puzzle.tiles[empty]]; puzzle.moves++; const board = $('#puzzle-board'); if (board) board.innerHTML = renderPuzzleTiles(); }
-function isPuzzleSolved() { return puzzle.tiles.every((v, i) => v === i); }
-
-let memory = { cards: [], flipped: [], matched: [], moves: 0 };
-const MEMORY_ICONS = ['🍎','🍌','🍇','🍓','🍒','🍑','🥝','🍍'];
-function renderMemory() { if (!memory.cards.length) initMemory(); return `<div class="p-h1">Memory</div><div class="mines-hud"><span>Ходы: <b>${memory.moves}</b></span><span>Пары: ${memory.matched.length/2}/8</span></div><div class="memory-grid">${memory.cards.map((c, i) => `<div class="memory-card ${c.flipped || c.matched ? 'flipped' : ''} ${c.matched ? 'matched' : ''}" onclick="flipMemory(${i})">${c.flipped || c.matched ? c.icon : '?'}</div>`).join('')}</div><button class="btn-soft" style="width:100%" onclick="initMemory();openApp('memory')">Новая игра</button>`; }
-function initMemory() { const icons = [...MEMORY_ICONS, ...MEMORY_ICONS].map(i => ({ icon: i, flipped: false, matched: false })); memory = { cards: icons.sort(() => Math.random() - 0.5), flipped: [], matched: [], moves: 0 }; }
-function flipMemory(i) { const c = memory.cards[i]; if (c.flipped || c.matched || memory.flipped.length >= 2) return; c.flipped = true; memory.flipped.push(i); const grid = $('.memory-grid'); if (grid) grid.innerHTML = memory.cards.map((c, i) => `<div class="memory-card ${c.flipped || c.matched ? 'flipped' : ''} ${c.matched ? 'matched' : ''}" onclick="flipMemory(${i})">${c.flipped || c.matched ? c.icon : '?'}</div>`).join(''); if (memory.flipped.length === 2) { memory.moves++; const [a, b] = memory.flipped; if (memory.cards[a].icon === memory.cards[b].icon) { memory.cards[a].matched = memory.cards[b].matched = true; memory.matched.push(a, b); memory.flipped = []; if (memory.matched.length === 16) toast('Победа! 🏆', '🎴'); setTimeout(() => openApp('memory'), 400); } else { setTimeout(() => { memory.cards[a].flipped = memory.cards[b].flipped = false; memory.flipped = []; openApp('memory'); }, 800); } } }
-
-let sudoku = { grid: [], initial: [], selected: null };
-function renderSudoku() { if (!sudoku.grid.length) initSudoku(); return `<div class="p-h1">Судоку</div><div class="sudoku-grid">${sudoku.grid.map((row, r) => row.map((v, c) => { const isInit = sudoku.initial[r][c]; return `<div class="sudoku-cell ${isInit ? 'init' : ''} ${sudoku.selected && sudoku.selected.r === r && sudoku.selected.c === c ? 'sel' : ''}" onclick="selectSudoku(${r},${c})">${v || ''}</div>`; }).join('')).join('')}</div><div class="sudoku-num-pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button onclick="sudokuInput(${n})">${n}</button>`).join('')}<button onclick="sudokuInput(0)">✕</button></div><button class="btn-soft" style="width:100%;margin-top:8px" onclick="sudokuCheck()">Проверить</button>`; }
-function initSudoku() { const base = [[5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],[8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],[9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]]; sudoku.initial = base.map(row => row.map(() => Math.random() < 0.35)); sudoku.grid = base.map((row, r) => row.map((v, c) => sudoku.initial[r][c] ? v : 0)); sudoku.selected = null; }
-function selectSudoku(r, c) { if (sudoku.initial[r][c]) return; sudoku.selected = { r, c }; openApp('sudoku'); }
-function sudokuInput(n) { if (!sudoku.selected) return; const { r, c } = sudoku.selected; sudoku.grid[r][c] = n; openApp('sudoku'); }
-function sudokuCheck() { for (let r = 0; r < 9; r++) { const seen = new Set(); for (let c = 0; c < 9; c++) { const v = sudoku.grid[r][c]; if (!v) return toast('Заполни все клетки', '⚠️'); if (seen.has(v)) return toast('Ошибка в строке ' + (r+1), '❌'); seen.add(v); } } for (let c = 0; c < 9; c++) { const seen = new Set(); for (let r = 0; r < 9; r++) { const v = sudoku.grid[r][c]; if (seen.has(v)) return toast('Ошибка в столбце ' + (c+1), '❌'); seen.add(v); } } toast('Решено верно! 🏆', '🎉'); }
-
-function renderPong() { return `<div class="p-h1">Понг</div><canvas id="pong-canvas" style="width:100%;aspect-ratio:1.5;background:#000;border-radius:16px;border:1px solid var(--border)"></canvas><div class="p-sub" style="text-align:center">Управляй мышью</div><button class="btn-soft" style="width:100%" onclick="initPong();openApp('pong')">Перезапустить</button>`; }
-function initPong() { const c = $('#pong-canvas'); if (!c) return; const rect = c.getBoundingClientRect(); c.width = rect.width * 2; c.height = rect.width * 1.3; const ctx = c.getContext('2d'); const W = c.width, H = c.height; const paddle = { x: W/2 - 60, y: H - 40, w: 120, h: 16 }; const ball = { x: W/2, y: H/2, vx: 6, vy: 6, r: 12 }; let score = 0, raf = 0, over = false; const move = (e) => { const r = c.getBoundingClientRect(); const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left; paddle.x = Math.max(0, Math.min(W - paddle.w, (x / r.width) * W - paddle.w/2)); }; c.addEventListener('mousemove', move); c.addEventListener('touchmove', move, { passive: true }); const loop = () => { if (over) return; ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(0,0,W,H); ball.x += ball.vx; ball.y += ball.vy; if (ball.x < ball.r || ball.x > W - ball.r) ball.vx *= -1; if (ball.y < ball.r) ball.vy *= -1; if (ball.y > H - ball.r) { over = true; ctx.fillStyle = '#fff'; ctx.font = 'bold 50px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Игра окончена', W/2, H/2); toast('Понг: ' + score, '🏓'); return; } if (ball.y + ball.r > paddle.y && ball.y - ball.r < paddle.y + paddle.h && ball.x > paddle.x && ball.x < paddle.x + paddle.w) { ball.vy = -Math.abs(ball.vy); score++; ball.vx *= 1.03; ball.vy *= 1.03; } ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = '#ec4899'; ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h); ctx.fillStyle = '#fff'; ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(score, 30, 55); raf = requestAnimationFrame(loop); }; loop(); addCleanup(() => cancelAnimationFrame(raf)); }
-
-function renderBreakout() { return `<div class="p-h1">Breakout</div><canvas id="brk-canvas" style="width:100%;aspect-ratio:1;background:#000;border-radius:16px;border:1px solid var(--border)"></canvas><div class="p-sub" style="text-align:center">Разбей все блоки</div><button class="btn-soft" style="width:100%" onclick="initBreakout();openApp('breakout')">Перезапустить</button>`; }
-function initBreakout() { const c = $('#brk-canvas'); if (!c) return; const rect = c.getBoundingClientRect(); c.width = rect.width * 2; c.height = rect.width * 2; const ctx = c.getContext('2d'); const W = c.width, H = c.height; const paddle = { x: W/2 - 60, y: H - 30, w: 120, h: 14 }; const ball = { x: W/2, y: H/2, vx: 5, vy: -5, r: 12 }; const bricks = []; for (let r = 0; r < 5; r++) for (let col = 0; col < 8; col++) { bricks.push({ x: col*W/8, y: r*40 + 30, w: W/8 - 2, h: 30, c: `hsl(${r*60}, 80%, 60%)`, alive: true }); } let score = 0, raf = 0, over = false; const move = (e) => { const r = c.getBoundingClientRect(); const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left; paddle.x = Math.max(0, Math.min(W - paddle.w, (x / r.width) * W - paddle.w/2)); }; c.addEventListener('mousemove', move); c.addEventListener('touchmove', move, { passive: true }); const loop = () => { if (over) return; ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(0,0,W,H); ball.x += ball.vx; ball.y += ball.vy; if (ball.x < ball.r || ball.x > W - ball.r) ball.vx *= -1; if (ball.y < ball.r) ball.vy *= -1; if (ball.y > H - ball.r) { over = true; ctx.fillStyle = '#fff'; ctx.font = 'bold 50px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Конец: ' + score, W/2, H/2); return; } if (ball.y + ball.r > paddle.y && ball.x > paddle.x && ball.x < paddle.x +
+function renderPuzzleTiles() { return puzzle.tiles.map((v, i) => { if (v === 0) return `<div class="puzzle-tile empty" data-i="${i}"></div>`; return `<div class="puzzle-tile" data-i="${i}" onclick="movePuzzleTile(${i})">
