@@ -271,10 +271,11 @@ function resetAppOrder() {
 }
 
 let dragState = null;
-let suppressNextClick = false;
+let suppressClickUntil = 0;
+let pointerStartX = 0, pointerStartY = 0;
 
 function onPagesClick(e) {
-  if (suppressNextClick) { suppressNextClick = false; return; }
+  if (Date.now() < suppressClickUntil) return;
   const icon = e.target.closest('.app-icon');
   if (!icon) return;
   const id = icon.dataset.id;
@@ -283,6 +284,9 @@ function onPagesClick(e) {
 
 function onPointerDown(e) {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  pointerStartX = e.clientX;
+  pointerStartY = e.clientY;
+  
   const icon = e.target.closest('.app-icon');
   if (!icon) return;
   if (!icon.closest('#app-pages')) return;
@@ -293,15 +297,16 @@ function onPointerDown(e) {
     icon,
     startX: e.clientX,
     startY: e.clientY,
-    isTouch: e.pointerType === 'touch',
+    isTouch: e.pointerType !== 'mouse',
     activated: false,
-    longPressTimer: null
+    longPressTimer: null,
+    ghost: null
   };
 
   if (dragState.isTouch) {
     dragState.longPressTimer = setTimeout(() => {
-      if (dragState) activateDrag(dragState.startX, dragState.startY);
-    }, 450);
+      if (dragState && !dragState.activated) activateDrag(dragState.startX, dragState.startY);
+    }, 500);
   }
 }
 
@@ -315,7 +320,6 @@ function activateDrag(cx, cy) {
   ghost.style.cssText = `
     position: fixed;
     left: 0; top: 0;
-    width: 64px; height: 92px;
     pointer-events: none;
     z-index: 99999;
     transform: translate(${cx - 32}px, ${cy - 46}px) scale(1.15);
@@ -341,7 +345,7 @@ function onPointerMove(e) {
 
   if (!dragState.activated) {
     if (dragState.isTouch) {
-      if (dist > 8) { clearTimeout(dragState.longPressTimer); dragState = null; }
+      if (dist > 10) { clearTimeout(dragState.longPressTimer); dragState = null; }
     } else {
       if (dist > 5) activateDrag(e.clientX, e.clientY);
     }
@@ -371,12 +375,17 @@ function onPointerMove(e) {
 }
 
 function onPointerUp(e) {
+  const totalDx = e.clientX - pointerStartX;
+  const totalDy = e.clientY - pointerStartY;
+  const totalDist = Math.sqrt(totalDx*totalDx + totalDy*totalDy);
+  
+  if (totalDist > 10) suppressClickUntil = Date.now() + 400;
+  
   if (!dragState) return;
   clearTimeout(dragState.longPressTimer);
 
   if (dragState.activated) {
-    suppressNextClick = true;
-    setTimeout(() => { suppressNextClick = false; }, 300);
+    suppressClickUntil = Date.now() + 400;
 
     if (dragState.ghost) dragState.ghost.style.display = 'none';
     const el = document.elementFromPoint(e.clientX, e.clientY);
