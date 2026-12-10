@@ -1,52 +1,3 @@
-const $ = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-function nowTime() { return new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
-function nowDate() { return new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }); }
-function haptic(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
-function flashScreen() {
-  const f = document.createElement('div');
-  f.className = 'flash-effect';
-  document.body.appendChild(f);
-  setTimeout(() => f.remove(), 450);
-}
-let toastTimer = null;
-function toast(text, icon = '') {
-  let el = document.getElementById('toast-el');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'toast-el';
-    el.className = 'toast';
-    document.body.appendChild(el);
-  }
-  el.textContent = (icon ? icon + ' ' : '') + text;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
-}
-
-let state = {
-  vpnConnected: false, vpnServer: 0, volume: 0.6, currentApp: null,
-  theme: 'violet', font: 'inter', radius: 'round', density: 'comfortable',
-  anim: 'on', iconStyle: 'squircle', bgPattern: 'aurora', glass: 'medium',
-  textScale: 'normal', accentColor: '#8b5cf6', wallpaper: 'wall-1',
-  case: 'black', plan: 'free', photos: [], notes: '', todos: [],
-  iconSize: 'normal'
-};
-try {
-  const saved = JSON.parse(localStorage.getItem('scheben_os_v19') || '{}');
-  Object.assign(state, saved);
-} catch (e) {}
-
-if (typeof state.wallpaper === 'number') state.wallpaper = 'wall-' + state.wallpaper;
-if (!state.wallpaper) state.wallpaper = 'wall-1';
-if (!state.iconSize) state.iconSize = 'normal';
-function save() {
-  try { localStorage.setItem('scheben_os_v19', JSON.stringify(state)); } catch (e) {}
-}
-
 const VPN_SERVERS = [
   { flag: '🇳🇱', city: 'Амстердам', country: 'Нидерланды', ping: 23 },
   { flag: '🇩🇪', city: 'Франкфурт', country: 'Германия', ping: 17 },
@@ -55,7 +6,6 @@ const VPN_SERVERS = [
   { flag: '🇯🇵', city: 'Токио', country: 'Япония', ping: 182 }
 ];
 let vpnInterval = null, vpnSince = null;
-
 function renderVPN() {
   const on = state.vpnConnected || false;
   return `<div class="vpn-hero"><div class="vpn-orb ${on ? 'on' : ''}" id="vpn-orb"><button class="vpn-power" id="vpn-power">⏻</button></div><div class="vpn-state" id="vpn-state">${on ? 'Защищено' : 'Не защищено'}</div><div class="vpn-sub" id="vpn-sub">${on ? 'Трафик зашифрован' : 'Ваш IP виден'}</div></div>
@@ -163,25 +113,14 @@ let matrixRaf = 0;
 function renderMatrix() { return `<div class="p-h1">Матрица</div><div class="matrix-app"><canvas id="matrix-canvas"></canvas><div class="matrix-hint">Wake up, Neo...</div></div>`; }
 function initMatrix() { const c = $('#matrix-canvas'); if (!c) return; const rect = c.parentElement.getBoundingClientRect(); c.width = rect.width * 2; c.height = rect.height * 2; c.style.width = rect.width + 'px'; c.style.height = rect.height + 'px'; const ctx = c.getContext('2d'); const cols = Math.floor(c.width / 28); const ypos = Array(cols).fill(0); const chars = 'ЩЕБЕНЬVPN01アカサタナ'.split(''); const draw = () => { ctx.fillStyle = 'rgba(0,0,0,.06)'; ctx.fillRect(0, 0, c.width, c.height); ctx.font = '24px monospace'; ctx.fillStyle = '#00ff41'; for (let i = 0; i < ypos.length; i++) { ctx.fillText(pick(chars), i * 28, ypos[i] * 28); if (ypos[i] * 28 > c.height && Math.random() > 0.975) ypos[i] = 0; ypos[i]++; } matrixRaf = requestAnimationFrame(draw); }; draw(); addCleanup(() => cancelAnimationFrame(matrixRaf)); }
 
-function renderSettings() {
-  const used = (JSON.stringify(state).length / 1024).toFixed(1);
-  return `<div class="p-h1">Настройки</div>
-  <div class="card"><div class="card-title">Тариф</div><div style="display:flex;align-items:center;justify-content:space-between"><b style="color:#fff">${state.plan.toUpperCase()}</b><button class="btn-soft" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'});toggleFullscreen(false)">Сменить</button></div></div>
-  <div class="card"><div class="card-title">Тема</div><div class="set-row">${['violet','pink','lime','ice','gold','mint','rose','sky','matrix','sunset','ocean','cyberpunk','crimson','amethyst','midnight','forest'].map(t => `<button class="${state.theme === t ? 'active' : ''}" onclick="setTheme('${t}')">${t}</button>`).join('')}</div></div>
-  <div class="card"><div class="card-title">Шрифт</div><div class="set-row">${['inter','roboto','montserrat','mono','playfair','sofia','cinzel','poppins','nunito'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('')}</div></div>
-  <div class="card"><div class="card-title">Размер иконок</div><div class="set-row">${['small','normal','large','xlarge'].map(s => `<button class="${state.iconSize === s ? 'active' : ''}" onclick="setIconSize('${s}')">${s}</button>`).join('')}</div></div>
-  <div class="card"><div class="card-title">Радиус</div><div class="set-row">${['sharp','soft','round','pill'].map(r => `<button class="${state.radius === r ? 'active' : ''}" onclick="setRadius('${r}')">${r}</button>`).join('')}</div></div>
-  <div class="card"><div class="card-title">Плотность</div><div class="set-row">${['compact','comfortable','spacious'].map(d => `<button class="${state.density === d ? 'active' : ''}" onclick="setDensity('${d}')">${d}</button>`).join('')}</div></div>
-  <div class="card"><div class="card-title">Анимации</div><div class="set-row">${['on','off'].map(a => `<button class="${state.anim === a ? 'active' : ''}" onclick="setAnim('${a}')">${a}</button>`).join('')}</div></div>
-  <div class="card"><div class="card-title">Обои</div><div class="wallpaper-grid">${WALLPAPERS.map(w => `<div class="wallpaper-thumb ${state.wallpaper === w.id ? 'active' : ''}" style="background:${w.preview}" onclick="setWallpaper('${w.id}')" title="${w.name}">${w.animated ? '<span class="wp-anim">✨</span>' : ''}<span class="wp-name">${w.name}</span></div>`).join('')}</div></div>
-  <div class="card"><div class="card-title">Данные</div><div class="p-sub">Использовано: ${used} КБ</div><button class="btn-soft" style="width:100%;color:#ff9a9a" onclick="resetAll()">Сбросить всё</button></div>`;
-}
-function resetAll() { if (!confirm('Сбросить все настройки?')) return; localStorage.removeItem('scheben_os_v19'); location.reload(); }
+function renderSettings() { const used = (JSON.stringify(state).length / 1024).toFixed(1); return `<div class="p-h1">Настройки</div><div class="card"><div class="card-title">Тариф</div><div style="display:flex;align-items:center;justify-content:space-between"><b style="color:#fff">${state.plan.toUpperCase()}</b><button class="btn-soft" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'});toggleFullscreen(false)">Сменить</button></div></div><div class="card"><div class="card-title">Тема</div><div class="set-row">${['violet','pink','lime','ice','gold','mint','rose','sky','matrix','sunset','ocean','cyberpunk','crimson','amethyst','midnight','forest'].map(t => `<button class="${state.theme === t ? 'active' : ''}" onclick="setTheme('${t}')">${t}</button>`).join('')}</div></div><div class="card"><div class="card-title">Шрифт</div><div class="set-row">${['inter','roboto','montserrat','mono','playfair','sofia','cinzel','poppins','nunito'].map(f => `<button class="${state.font === f ? 'active' : ''}" onclick="setFont('${f}')">${f}</button>`).join('')}</div></div><div class="card"><div class="card-title">Радиус</div><div class="set-row">${['sharp','soft','round','pill'].map(r => `<button class="${state.radius === r ? 'active' : ''}" onclick="setRadius('${r}')">${r}</button>`).join('')}</div></div><div class="card"><div class="card-title">Плотность</div><div class="set-row">${['compact','comfortable','spacious'].map(d => `<button class="${state.density === d ? 'active' : ''}" onclick="setDensity('${d}')">${d}</button>`).join('')}</div></div><div class="card"><div class="card-title">Анимации</div><div class="set-row">${['on','off'].map(a => `<button class="${state.anim === a ? 'active' : ''}" onclick="setAnim('${a}')">${a}</button>`).join('')}</div></div><div class="card"><div class="card-title">Данные</div><div class="p-sub">Использовано: ${used} КБ</div><button class="btn-soft" style="width:100%;color:#ff9a9a" onclick="resetAll()">Сбросить всё</button></div>`; }
+function resetAll() { if (!confirm('Сбросить все настройки?')) return; localStorage.removeItem('scheben_os_v20'); location.reload(); }
 
 const chatSub = new EventSource('https://ntfy.sh/scheben_os_global_chat_v1/sse');
 let onlineMessages = [];
 let onlineUsername = localStorage.getItem('scheben_user') || 'Гость_' + Math.floor(Math.random()*1000);
 localStorage.setItem('scheben_user', onlineUsername);
+
 chatSub.onmessage = (e) => {
   try {
     const data = JSON.parse(e.data);
@@ -197,30 +136,21 @@ chatSub.onmessage = (e) => {
     }
   } catch(err) {}
 };
+
 function renderOnlineMsg(m) {
   return `<div class="msg ${m.user === onlineUsername ? 'me' : 'them'}"><div class="bubble"><b style="font-size:9.5px;opacity:.7;display:block;margin-bottom:2px">${esc(m.user)}</b>${esc(m.text)}</div><div class="msg-time">${m.time}</div></div>`;
 }
-function renderOnline() {
+
+function renderOnline() { 
   return `<div class="p-h1">Онлайн-чат</div>
   <div class="p-sub">Ты: <b id="online-me" style="color:var(--violet-neon)">${onlineUsername}</b> <button class="btn-soft" style="padding:4px 8px;font-size:10px;margin-left:8px" onclick="changeName()">Сменить</button></div>
   <div class="online-thread" id="online-thread">${onlineMessages.map(renderOnlineMsg).join('')}</div>
   <div class="chat-input-row"><input id="online-input" placeholder="Сообщение всем..." onkeydown="if(event.key==='Enter')sendOnline()"><button class="send-btn" onclick="sendOnline()">➤</button></div>
-  <div class="p-sub" style="margin-top:8px;font-size:10.5px">💡 Отправь ссылку другу, чтобы он зашёл в этот же чат</div>`;
+  <div class="p-sub" style="margin-top:8px;font-size:10.5px">💡 Отправь ссылку другу, чтобы он зашёл в этот же чат</div>`; 
 }
 function initOnline() { const thread = $('#online-thread'); if (thread) thread.scrollTop = thread.scrollHeight; }
 function changeName() { const n = prompt('Введите ваше имя:', onlineUsername); if (n && n.trim()) { onlineUsername = n.trim(); localStorage.setItem('scheben_user', onlineUsername); openApp('online'); } }
-function sendOnline() {
-  const i = $('#online-input');
-  if (!i) return;
-  const text = i.value.trim();
-  if (!text) return;
-  i.value = '';
-  const m = { user: onlineUsername, text, time: nowTime() };
-  onlineMessages.push(m);
-  const thread = $('#online-thread');
-  if (thread) { thread.innerHTML += renderOnlineMsg(m); thread.scrollTop = thread.scrollHeight; }
-  fetch('https://ntfy.sh/scheben_os_global_chat_v1', { method: 'POST', body: JSON.stringify(m) }).catch(()=>{});
-}
+function sendOnline() { const i = $('#online-input'); if (!i) return; const text = i.value.trim(); if (!text) return; i.value = ''; const m = { user: onlineUsername, text, time: nowTime() }; onlineMessages.push(m); const thread = $('#online-thread'); if (thread) { thread.innerHTML += renderOnlineMsg(m); thread.scrollTop = thread.scrollHeight; } fetch('https://ntfy.sh/scheben_os_global_chat_v1', { method: 'POST', body: JSON.stringify(m) }).catch(()=>{}); }
 
 let mines = { grid: [], w: 10, h: 10, mines: 15, over: false };
 function renderMines() { if (!mines.grid.length) initMines(); return `<div class="p-h1">Сапёр</div><div class="mines-hud"><span>💣 <b>${mines.mines}</b></span><span>${mines.over ? 'Игра окончена' : 'ЛКМ · ПКМ'}</span></div><div class="mines-board" id="mines-board">${renderMinesCells()}</div><button class="btn-soft" style="width:100%" onclick="initMines();openApp('mines')">Новая игра</button>`; }
@@ -353,153 +283,3 @@ const APP_ORDER = [
   'flashlight', 'matrix', 'settings'
 ];
 const DOCK = ['online', 'vpn', 'music', 'camera'];
-
-function renderHome() {
-  const pagesEl = $('#app-pages');
-  const dotsEl = $('#page-dots');
-  if (!pagesEl) return;
-  const perPage = 16;
-  const totalPages = Math.ceil(APP_ORDER.length / perPage);
-  let html = '';
-  for (let p = 0; p < totalPages; p++) {
-    const pageApps = APP_ORDER.slice(p * perPage, (p + 1) * perPage);
-    html += `<div class="app-page" data-page="${p}"><div class="app-grid">${pageApps.map(id => `<button class="app-icon" data-app-id="${id}" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span><span class="label">${APPS[id].name}</span></button>`).join('')}</div></div>`;
-  }
-  pagesEl.innerHTML = html;
-  if (dotsEl) dotsEl.innerHTML = Array.from({length: totalPages}).map((_, i) => `<div class="page-dot ${i === 0 ? 'active' : ''}" data-page="${i}" onclick="goToPage(${i})"></div>`).join('');
-  const dock = $('#phone-dock');
-  if (dock) dock.innerHTML = DOCK.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span></button>`).join('');
-  if (!pagesEl.dataset.listener) {
-    pagesEl.addEventListener('scroll', () => {
-      const page = Math.round(pagesEl.scrollLeft / pagesEl.clientWidth);
-      document.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === page));
-    }, { passive: true });
-    pagesEl.dataset.listener = 'true';
-  }
-  setupDragDrop();
-}
-
-function goToPage(p) {
-  const pagesEl = $('#app-pages');
-  if (pagesEl) pagesEl.scrollTo({ left: p * pagesEl.clientWidth, behavior: 'smooth' });
-}
-
-let drag = null;
-function setupDragDrop() {
-  const pagesEl = $('#app-pages');
-  if (!pagesEl || pagesEl.dataset.dragSetup) return;
-  pagesEl.dataset.dragSetup = 'true';
-  pagesEl.addEventListener('pointerdown', onDragDown);
-}
-function onDragDown(e) {
-  const icon = e.target.closest('.app-icon');
-  if (!icon || !icon.dataset.appId) return;
-  const rect = icon.getBoundingClientRect();
-  drag = { icon, appId: icon.dataset.appId, startX: e.clientX, startY: e.clientY, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top, width: rect.width, height: rect.height, ghost: null, dropTarget: null, started: false, longTimer: setTimeout(() => beginDragVisual(), 350) };
-  document.addEventListener('pointermove', onDragMove, { passive: false });
-  document.addEventListener('pointerup', onDragUp);
-  document.addEventListener('pointercancel', onDragUp);
-}
-function beginDragVisual() {
-  if (!drag || drag.started) return;
-  drag.started = true;
-  const g = drag.icon.cloneNode(true);
-  g.classList.add('app-ghost');
-  g.style.width = drag.width + 'px';
-  g.style.height = drag.height + 'px';
-  g.style.left = (drag.startX - drag.offsetX) + 'px';
-  g.style.top = (drag.startY - drag.offsetY) + 'px';
-  document.body.appendChild(g);
-  drag.ghost = g;
-  drag.icon.classList.add('dragging');
-  if (navigator.vibrate) navigator.vibrate(18);
-}
-function onDragMove(e) {
-  if (!drag) return;
-  const dx = e.clientX - drag.startX;
-  const dy = e.clientY - drag.startY;
-  if (!drag.started) {
-    if (Math.hypot(dx, dy) > 10) { clearTimeout(drag.longTimer); cleanupDrag(); }
-    return;
-  }
-  e.preventDefault();
-  if (drag.ghost) { drag.ghost.style.left = (e.clientX - drag.offsetX) + 'px'; drag.ghost.style.top = (e.clientY - drag.offsetY) + 'px'; }
-  const el = document.elementFromPoint(e.clientX, e.clientY);
-  const target = el?.closest('.app-icon');
-  document.querySelectorAll('.app-icon.drag-over').forEach(n => n.classList.remove('drag-over'));
-  if (target && target !== drag.icon && target.dataset.appId) { target.classList.add('drag-over'); drag.dropTarget = target; }
-  else drag.dropTarget = null;
-  const pagesEl = $('#app-pages');
-  if (pagesEl) { const r = pagesEl.getBoundingClientRect(); const edge = 40; if (e.clientX < r.left + edge) pagesEl.scrollLeft -= 8; else if (e.clientX > r.right - edge) pagesEl.scrollLeft += 8; }
-}
-function onDragUp() {
-  if (!drag) return;
-  if (drag.started && drag.dropTarget && drag.dropTarget.dataset.appId) {
-    const from = APP_ORDER.indexOf(drag.appId);
-    const to = APP_ORDER.indexOf(drag.dropTarget.dataset.appId);
-    if (from !== -1 && to !== -1 && from !== to) {
-      APP_ORDER.splice(from, 1);
-      APP_ORDER.splice(to, 0, drag.appId);
-      save();
-      renderHome();
-      toast('Переставлено', '✋');
-    }
-  }
-  cleanupDrag();
-}
-function cleanupDrag() {
-  if (drag?.longTimer) clearTimeout(drag.longTimer);
-  if (drag?.ghost) drag.ghost.remove();
-  if (drag?.icon) drag.icon.classList.remove('dragging');
-  document.querySelectorAll('.app-icon.drag-over').forEach(n => n.classList.remove('drag-over'));
-  document.removeEventListener('pointermove', onDragMove);
-  document.removeEventListener('pointerup', onDragUp);
-  document.removeEventListener('pointercancel', onDragUp);
-  drag = null;
-}
-
-function setIconSize(s) { state.iconSize = s; save(); applyTheme(); if (state.currentApp === 'settings') openApp('settings'); }
-
-function openApp(id) {
-  runCleanups();
-  const a = APPS[id]; if (!a) return;
-  state.currentApp = id;
-  $('#app-title').textContent = a.name;
-  const c = $('#app-content');
-  c.innerHTML = `<div class="app-scroll">${a.render()}</div>`;
-  c.scrollTop = 0;
-  $('#app-screen').classList.add('active');
-  if (a.init) a.init();
-}
-function closeApp() {
-  runCleanups();
-  state.currentApp = null;
-  $('#app-screen').classList.remove('active');
-}
-
-
-/* ===== SCHEBEN SELF-BOOT (auto) ===== */
-(function () {
-  function schebenBoot() {
-    try { if (typeof renderHome === "function") renderHome(); }
-    catch (e) { console.error("[scheben] renderHome error:", e); }
-    try { if (typeof updateSettingsUI === "function") updateSettingsUI(); }
-    catch (e) {}
-    try { if (typeof applyTheme === "function") applyTheme(); }
-    catch (e) {}
-    try {
-      var el = document.getElementById("app-pages");
-      if (el && !el.children.length) {
-        console.warn(
-          "[scheben] #app-pages is empty. Проверь: 1) в index.html есть <div id=\"app-pages\"></div>; " +
-          "2) в Network все скрипты загружены; 3) в Console нет других ошибок выше."
-        );
-      }
-    } catch (e) {}
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", schebenBoot);
-  } else {
-    schebenBoot();
-  }
-})();
