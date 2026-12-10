@@ -172,72 +172,89 @@ function initBgCanvas() {
   addCleanup(() => cancelAnimationFrame(bgRaf));
 }
 
-let draggedApp = null;
-function handleDragStart(e) {
-  draggedApp = e.target.closest('.app-icon').dataset.id;
-  e.dataTransfer.effectAllowed = 'move';
-}
-function handleDragOver(e) {
-  e.preventDefault();
-  e.dataTransfer.dropEffect = 'move';
-}
-function handleDrop(e) {
-  e.preventDefault();
-  const target = e.target.closest('.app-icon');
-  if (!target || !draggedApp) return;
-  const targetApp = target.dataset.id;
-  if (draggedApp === targetApp) return;
-
-  const order = state.appOrder || [...APP_ORDER];
-  const fromIdx = order.indexOf(draggedApp);
-  const toIdx = order.indexOf(targetApp);
-  if (fromIdx === -1 || toIdx === -1) return;
-
-  order.splice(fromIdx, 1);
-  order.splice(toIdx, 0, draggedApp);
-  state.appOrder = order;
-  save();
-  renderHome();
+function ensurePositions() {
+  const positions = state.appPositions || {};
+  const occupied = new Set();
+  Object.entries(positions).forEach(([id, pos]) => {
+    if (APP_ORDER.includes(id)) occupied.add(`${pos.p}-${pos.x}-${pos.y}`);
+  });
+  let p = 0, x = 0, y = 0;
+  APP_ORDER.forEach(id => {
+    if (!positions[id]) {
+      while (occupied.has(`${p}-${x}-${y}`)) {
+        x++;
+        if (x >= 4) { x = 0; y++; }
+        if (y >= 4) { y = 0; p++; }
+      }
+      positions[id] = { p, x, y };
+      occupied.add(`${p}-${x}-${y}`);
+    }
+  });
+  state.appPositions = positions;
+  return positions;
 }
 
 function renderHome() {
+  ensurePositions();
   const pagesEl = $('#app-pages');
   const dotsEl = $('#page-dots');
   if (!pagesEl) return;
 
-  const order = state.appOrder || [...APP_ORDER];
-  const perPage = 16;
-  const totalPages = Math.ceil(order.length / perPage);
+  const positions = state.appPositions;
+  let maxPage = 0;
+  Object.values(positions).forEach(pos => { if (pos.p > maxPage) maxPage = pos.p; });
+  const totalPages = Math.max(1, maxPage + 1);
+
   let html = '';
-  
   for (let p = 0; p < totalPages; p++) {
-    const pageApps = order.slice(p * perPage, (p + 1) * perPage);
-    html += `<div class="app-page" data-page="${p}">
-      <div class="app-grid">
-        ${pageApps.map(id => `<button class="app-icon" draggable="true" data-id="${id}" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span><span class="label">${APPS[id].name}</span></button>`).join('')}
-      </div>
-    </div>`;
+    html += `<div class="app-page" data-page="${p}"><div class="app-grid" data-page="${p}">`;
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        let appId = null;
+        for (const [id, pos] of Object.entries(positions)) {
+          if (pos.p === p && pos.x === x && pos.y === y) { appId = id; break; }
+        }
+        html += `<div class="app-cell" data-page="${p}" data-x="${x}" data-y="${y}">`;
+        if (appId && APPS[appId]) {
+          html += `<button class="app-icon" data-id="${appId}">
+            <span class="box app-${appId}">${APPS[appId].icon}</span>
+            <span class="label">${APPS[appId].name}</span>
+          </button>`;
+        }
+        html += '</div>';
+      }
+    }
+    html += '</div></div>';
   }
-  
   pagesEl.innerHTML = html;
-  
+
   if (dotsEl) {
-    dotsEl.innerHTML = Array.from({length: totalPages}).map((_, i) => `<div class="page-dot ${i === 0 ? 'active' : ''}" data-page="${i}" onclick="goToPage(${i})"></div>`).join('');
+    dotsEl.innerHTML = Array.from({length: totalPages}).map((_, i) => 
+      `<div class="page-dot ${i === 0 ? 'active' : ''}" data-page="${i}" onclick="goToPage(${i})"></div>`
+    ).join('');
   }
-  
+
   const dock = $('#phone-dock');
-  if (dock) dock.innerHTML = DOCK.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span></button>`).join('');
-  
+  if (dock) dock.innerHTML = DOCK.map(id => 
+    `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span></button>`
+  ).join('');
+
   if (!pagesEl.dataset.listener) {
-    pagesEl.addEventListener('scroll', () => {
-      const page = Math.round(pagesEl.scrollLeft / pagesEl.clientWidth);
-      document.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === page));
-    });
-    pagesEl.addEventListener('dragstart', handleDragStart);
-    pagesEl.addEventListener('dragover', handleDragOver);
-    pagesEl.addEventListener('drop', handleDrop);
+    pagesEl.addEventListener('scroll', updateActiveDot);
+    pagesEl.addEventListener('click', onPagesClick);
+    pagesEl.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('pointermove', onPointerMove, { passive: false });
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerCancel);
     pagesEl.dataset.listener = 'true';
   }
+}
+
+function updateActiveDot() {
+  const pagesEl = $('#app-pages');
+  if (!pagesEl) return;
+  const page = Math.round(pagesEl.scrollLeft / pagesEl.clientWidth);
+  document.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === page));
 }
 
 function goToPage(p) {
@@ -246,27 +263,191 @@ function goToPage(p) {
 }
 
 function resetAppOrder() {
+  state.appPositions = null;
   state.appOrder = null;
   save();
   renderHome();
   toast('Раскладка сброшена', '🔄');
 }
 
-function openApp(id) { 
-  runCleanups(); 
-  const a = APPS[id]; if (!a) return; 
-  state.currentApp = id; 
-  $('#app-title').textContent = a.name; 
-  const c = $('#app-content'); 
-  c.innerHTML = `<div class="app-scroll">${a.render()}</div>`; 
-  c.scrollTop = 0; 
-  $('#app-screen').classList.add('active'); 
-  if (a.init) a.init(); 
+let dragState = null;
+let suppressNextClick = false;
+
+function onPagesClick(e) {
+  if (suppressNextClick) { suppressNextClick = false; return; }
+  const icon = e.target.closest('.app-icon');
+  if (!icon) return;
+  const id = icon.dataset.id;
+  if (id) openApp(id);
 }
-function closeApp() { 
-  runCleanups(); 
-  state.currentApp = null; 
-  $('#app-screen').classList.remove('active'); 
+
+function onPointerDown(e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const icon = e.target.closest('.app-icon');
+  if (!icon) return;
+  if (!icon.closest('#app-pages')) return;
+  if (!icon.dataset.id) return;
+
+  dragState = {
+    appId: icon.dataset.id,
+    icon,
+    startX: e.clientX,
+    startY: e.clientY,
+    isTouch: e.pointerType === 'touch',
+    activated: false,
+    longPressTimer: null
+  };
+
+  if (dragState.isTouch) {
+    dragState.longPressTimer = setTimeout(() => {
+      if (dragState) activateDrag(dragState.startX, dragState.startY);
+    }, 450);
+  }
+}
+
+function activateDrag(cx, cy) {
+  if (!dragState || dragState.activated) return;
+  dragState.activated = true;
+  clearTimeout(dragState.longPressTimer);
+
+  const ghost = dragState.icon.cloneNode(true);
+  ghost.classList.add('drag-ghost');
+  ghost.style.cssText = `
+    position: fixed;
+    left: 0; top: 0;
+    width: 64px; height: 92px;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(${cx - 32}px, ${cy - 46}px) scale(1.15);
+    opacity: 0.92;
+    filter: drop-shadow(0 22px 34px rgba(0,0,0,0.65));
+    transition: transform 0.06s linear;
+  `;
+  document.body.appendChild(ghost);
+  dragState.ghost = ghost;
+  dragState.icon.style.opacity = '0.25';
+
+  const pagesEl = $('#app-pages');
+  if (pagesEl) pagesEl.style.touchAction = 'none';
+  document.body.style.cursor = 'grabbing';
+  haptic(15);
+}
+
+function onPointerMove(e) {
+  if (!dragState) return;
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+
+  if (!dragState.activated) {
+    if (dragState.isTouch) {
+      if (dist > 8) { clearTimeout(dragState.longPressTimer); dragState = null; }
+    } else {
+      if (dist > 5) activateDrag(e.clientX, e.clientY);
+    }
+    return;
+  }
+
+  e.preventDefault();
+
+  if (dragState.ghost) {
+    dragState.ghost.style.transform = `translate(${e.clientX - 32}px, ${e.clientY - 46}px) scale(1.15)`;
+  }
+
+  const pagesEl = $('#app-pages');
+  if (pagesEl) {
+    const rect = pagesEl.getBoundingClientRect();
+    if (e.clientX < rect.left + 60) pagesEl.scrollLeft -= 14;
+    else if (e.clientX > rect.right - 60) pagesEl.scrollLeft += 14;
+  }
+
+  if (dragState.ghost) dragState.ghost.style.display = 'none';
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (dragState.ghost) dragState.ghost.style.display = '';
+
+  const cell = el?.closest('.app-cell');
+  document.querySelectorAll('.app-cell.drag-target').forEach(c => c.classList.remove('drag-target'));
+  if (cell) cell.classList.add('drag-target');
+}
+
+function onPointerUp(e) {
+  if (!dragState) return;
+  clearTimeout(dragState.longPressTimer);
+
+  if (dragState.activated) {
+    suppressNextClick = true;
+    setTimeout(() => { suppressNextClick = false; }, 300);
+
+    if (dragState.ghost) dragState.ghost.style.display = 'none';
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const cell = el?.closest('.app-cell');
+
+    if (cell) {
+      const p = +cell.dataset.page;
+      const x = +cell.dataset.x;
+      const y = +cell.dataset.y;
+      moveAppTo(dragState.appId, p, x, y);
+    }
+
+    if (dragState.ghost) dragState.ghost.remove();
+    if (dragState.icon) dragState.icon.style.opacity = '';
+
+    const pagesEl = $('#app-pages');
+    if (pagesEl) pagesEl.style.touchAction = '';
+    document.body.style.cursor = '';
+    document.querySelectorAll('.app-cell.drag-target').forEach(c => c.classList.remove('drag-target'));
+  }
+
+  dragState = null;
+}
+
+function onPointerCancel() {
+  if (!dragState) return;
+  clearTimeout(dragState.longPressTimer);
+  if (dragState.activated) {
+    if (dragState.ghost) dragState.ghost.remove();
+    if (dragState.icon) dragState.icon.style.opacity = '';
+    const pagesEl = $('#app-pages');
+    if (pagesEl) pagesEl.style.touchAction = '';
+    document.body.style.cursor = '';
+    document.querySelectorAll('.app-cell.drag-target').forEach(c => c.classList.remove('drag-target'));
+  }
+  dragState = null;
+}
+
+function moveAppTo(appId, p, x, y) {
+  const positions = state.appPositions;
+  const current = positions[appId] || { p: 0, x: 0, y: 0 };
+
+  let occupant = null;
+  for (const [id, pos] of Object.entries(positions)) {
+    if (id !== appId && pos.p === p && pos.x === x && pos.y === y) { occupant = id; break; }
+  }
+
+  positions[appId] = { p, x, y };
+  if (occupant) positions[occupant] = current;
+
+  state.appPositions = positions;
+  save();
+  renderHome();
+  haptic(20);
+}
+
+function openApp(id) {
+  runCleanups();
+  const a = APPS[id]; if (!a) return;
+  state.currentApp = id;
+  $('#app-title').textContent = a.name;
+  const c = $('#app-content');
+  c.innerHTML = `<div class="app-scroll">${a.render()}</div>`;
+  c.scrollTop = 0;
+  $('#app-screen').classList.add('active');
+  if (a.init) a.init();
+}
+function closeApp() {
+  runCleanups();
+  state.currentApp = null;
+  $('#app-screen').classList.remove('active');
 }
 
 function boot() { applyTheme(); renderHome(); updateSettingsUI(); }
