@@ -1,9 +1,9 @@
-const STORAGE_KEY = 'scheben_os_v20';
+const STORAGE_KEY = 'scheben_os_v21';
 const DEFAULT_STATE = {
   theme: 'violet', plan: 'free', wallpaper: 1, case: 'black',
   font: 'inter', radius: 'round', density: 'comfortable', anim: 'on',
   iconStyle: 'squircle', bgPattern: 'aurora', glass: 'medium', textScale: 'normal',
-  accentColor: '#8b5cf6', appOrder: null,
+  accentColor: '#8b5cf6', appOrder: null, appPositions: null,
   vpnServer: 0, vpnConnected: false, weatherCity: 'Москва',
   notes: '', chats: null, ai: null, vault: [], photos: [], todos: [],
   volume: 0.6, best: { snake: 0, reaction: 0, ttt: { w: 0, l: 0, d: 0 }, g2048: 0 }
