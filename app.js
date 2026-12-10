@@ -12,100 +12,6 @@ function toggleFullscreen(force) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('phone-wrap').classList.contains('fullscreen')) toggleFullscreen(false); });
 
-const WALLPAPERS = [
-  { id: 'wall-1', name: 'Violet', type: 'css', preview: 'linear-gradient(135deg,#8b5cf6,#ec4899)' },
-  { id: 'wall-2', name: 'Ocean', type: 'css', preview: 'linear-gradient(135deg,#0ea5e9,#22d3ee)' },
-  { id: 'wall-3', name: 'Forest', type: 'css', preview: 'linear-gradient(135deg,#22c55e,#a3e635)' },
-  { id: 'wall-4', name: 'Sunset', type: 'css', preview: 'linear-gradient(135deg,#fb923c,#f43f5e)' },
-  { id: 'wall-5', name: 'Dark', type: 'css', preview: 'linear-gradient(135deg,#1e1b4b,#0f172a)' },
-  { id: 'aurora', name: 'Aurora', type: 'css', animated: true, preview: 'linear-gradient(135deg,#8b5cf6,#22d3ee,#ec4899)' },
-  { id: 'waves', name: 'Waves', type: 'css', animated: true, preview: 'linear-gradient(135deg,#0ea5e9,#8b5cf6)' },
-  { id: 'mesh', name: 'Mesh', type: 'css', animated: true, preview: 'linear-gradient(135deg,#8b5cf6,#22d3ee,#a3e635)' },
-  { id: 'particles', name: 'Particles', type: 'canvas', animated: true, preview: 'radial-gradient(circle,#a78bfa,#0a051e)' },
-  { id: 'stars', name: 'Stars', type: 'canvas', animated: true, preview: 'radial-gradient(circle,#ffffff,#000000)' }
-];
-let wallpaperRaf = 0;
-
-function applyWallpaper() {
-  const scr = $('#phone-screen');
-  if (!scr) return;
-  cancelAnimationFrame(wallpaperRaf);
-  wallpaperRaf = 0;
-  scr.querySelectorAll('.wallpaper-layer, .wallpaper-canvas').forEach(el => el.remove());
-  const wpId = state.wallpaper || 'wall-1';
-  const cssClass = String(wpId).startsWith('wall-') ? wpId : 'wall-' + wpId;
-  scr.className = 'phone-screen ' + cssClass;
-  const wp = WALLPAPERS.find(w => w.id === wpId);
-  if (!wp) return;
-  if (wp.type === 'css') {
-    const layer = document.createElement('div');
-    layer.className = 'wallpaper-layer';
-    scr.prepend(layer);
-  } else if (wp.type === 'canvas') {
-    const canvas = document.createElement('canvas');
-    canvas.className = 'wallpaper-canvas';
-    scr.prepend(canvas);
-    startCanvasWallpaper(canvas, wp.id);
-  }
-}
-
-function startCanvasWallpaper(canvas, id) {
-  const ctx = canvas.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const resize = () => {
-    canvas.width = canvas.clientWidth * dpr;
-    canvas.height = canvas.clientHeight * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  const W = () => canvas.clientWidth;
-  const H = () => canvas.clientHeight;
-  if (id === 'particles') {
-    const N = 60;
-    const parts = Array.from({ length: N }, () => ({ x: Math.random() * W(), y: Math.random() * H(), vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: Math.random() * 2 + 0.8, hue: 260 + Math.random() * 60 }));
-    const loop = () => {
-      ctx.fillStyle = 'rgba(10, 5, 30, 0.18)';
-      ctx.fillRect(0, 0, W(), H());
-      parts.forEach(p => {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > W()) p.vx *= -1;
-        if (p.y < 0 || p.y > H()) p.vy *= -1;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 90%, 70%, 0.85)`;
-        ctx.shadowColor = `hsla(${p.hue}, 90%, 70%, 0.9)`;
-        ctx.shadowBlur = 12;
-        ctx.fill();
-      });
-      ctx.shadowBlur = 0;
-      wallpaperRaf = requestAnimationFrame(loop);
-    };
-    loop();
-  }
-  if (id === 'stars') {
-    const stars = Array.from({ length: 120 }, () => ({ x: Math.random() * W(), y: Math.random() * H(), r: Math.random() * 1.4 + 0.4, phase: Math.random() * Math.PI * 2, speed: 0.01 + Math.random() * 0.03 }));
-    const loop = () => {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, W(), H());
-      stars.forEach(s => {
-        s.phase += s.speed;
-        const a = 0.4 + Math.sin(s.phase) * 0.6;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${a})`;
-        ctx.fill();
-      });
-      wallpaperRaf = requestAnimationFrame(loop);
-    };
-    loop();
-  }
-  const onResize = () => resize();
-  window.addEventListener('resize', onResize, { passive: true });
-  addCleanup(() => window.removeEventListener('resize', onResize));
-}
-
-function setWallpaper(id) { state.wallpaper = id; save(); applyWallpaper(); if (state.currentApp === 'settings') openApp('settings'); }
-
 function applyTheme() {
   document.body.dataset.theme = state.theme;
   document.body.dataset.font = state.font;
@@ -116,10 +22,10 @@ function applyTheme() {
   document.body.dataset.bgPattern = state.bgPattern;
   document.body.dataset.glass = state.glass;
   document.body.dataset.textScale = state.textScale;
-  document.body.dataset.iconSize = state.iconSize || 'normal';
   document.documentElement.style.setProperty('--accent', state.accentColor);
-  applyWallpaper();
+  const scr = $('#phone-screen'); if (scr) scr.className = `phone-screen wall-${state.wallpaper}`;
   const dev = $('#phone-device'); if (dev) dev.className = `phone-device ${state.case}`;
+  initBgCanvas();
 }
 
 function setTheme(t) { state.theme = t; save(); applyTheme(); updateSettingsUI(); if (state.currentApp === 'settings') openApp('settings'); }
@@ -157,6 +63,13 @@ const THEMES = [
   { id: 'crimson', c: '#ef4444' }, { id: 'amethyst', c: '#c084fc' }, { id: 'midnight', c: '#6366f1' }, { id: 'forest', c: '#22c55e' }
 ];
 
+const BG_PATTERNS = [
+  { id: 'aurora', label: 'Аврора' }, { id: 'grid', label: 'Сетка' }, { id: 'dots', label: 'Точки' },
+  { id: 'waves', label: 'Волны' }, { id: 'gradient', label: 'Градиент' }, { id: 'particles', label: 'Частицы' },
+  { id: 'stars', label: 'Звёзды' }, { id: 'matrix', label: 'Матрица' }, { id: 'mesh', label: 'Меш' },
+  { id: 'lines', label: 'Линии' }, { id: 'nebula', label: 'Небула' }, { id: 'none', label: 'Нет' }
+];
+
 function updateSettingsUI() {
   const tb = $('#theme-btns');
   if (tb) tb.innerHTML = THEMES.map(t => `<button style="background:${t.c}" class="${state.theme === t.id ? 'active' : ''}" onclick="setTheme('${t.id}')"></button>`).join('');
@@ -167,7 +80,7 @@ function updateSettingsUI() {
   const is = $('#icon-style-row');
   if (is) is.innerHTML = ['square','squircle','round'].map(s => `<button class="${state.iconStyle === s ? 'active' : ''}" onclick="setIconStyle('${s}')">${s}</button>`).join('');
   const bp = $('#bg-pattern-row');
-  if (bp) bp.innerHTML = ['aurora','grid','dots','none'].map(b => `<button class="${state.bgPattern === b ? 'active' : ''}" onclick="setBgPattern('${b}')">${b}</button>`).join('');
+  if (bp) bp.innerHTML = BG_PATTERNS.map(b => `<button class="${state.bgPattern === b.id ? 'active' : ''}" onclick="setBgPattern('${b.id}')" style="min-width:auto;padding:8px 10px">${b.label}</button>`).join('');
   const gl = $('#glass-row');
   if (gl) gl.innerHTML = ['low','medium','high'].map(g => `<button class="${state.glass === g ? 'active' : ''}" onclick="setGlass('${g}')">${g}</button>`).join('');
   const ts = $('#text-scale-row');
@@ -200,17 +113,161 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'palette-input') renderPalette(e.target.value); });
 
-function boot() {
-  if (typeof renderHome !== 'function' || typeof state === 'undefined') {
-    setTimeout(boot, 30);
-    return;
+let bgRaf = 0;
+function initBgCanvas() {
+  const c = $('#bg-canvas');
+  if (!c) return;
+  const pattern = state.bgPattern;
+  const isCanvasPattern = ['particles', 'stars', 'matrix'].includes(pattern);
+  c.style.display = isCanvasPattern ? 'block' : 'none';
+  cancelAnimationFrame(bgRaf);
+  if (!isCanvasPattern) return;
+  
+  const ctx = c.getContext('2d');
+  function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  
+  const particles = [];
+  if (pattern === 'particles') {
+    for (let i = 0; i < 90; i++) particles.push({ x: Math.random() * c.width, y: Math.random() * c.height, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4, r: Math.random() * 2 + 0.5 });
+  } else if (pattern === 'stars') {
+    for (let i = 0; i < 250; i++) particles.push({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 1.8 + 0.3, t: Math.random() * Math.PI * 2 });
+  } else if (pattern === 'matrix') {
+    const cols = Math.floor(c.width / 20);
+    for (let i = 0; i < cols; i++) particles.push({ x: i * 20, y: Math.random() * c.height, speed: Math.random() * 2 + 1 });
   }
-  applyTheme();
+  const chars = 'ЩЕБЕНЬVPN01アカサタナ'.split('');
+  
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (pattern === 'particles') {
+      ctx.fillStyle = '#fff';
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > c.width) p.vx *= -1;
+        if (p.y < 0 || p.y > c.height) p.vy *= -1;
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (pattern === 'stars') {
+      ctx.fillStyle = '#fff';
+      particles.forEach(p => {
+        p.t += 0.015;
+        ctx.globalAlpha = 0.3 + Math.sin(p.t) * 0.4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (pattern === 'matrix') {
+      ctx.font = '16px monospace'; ctx.fillStyle = '#00ff41';
+      particles.forEach(p => {
+        ctx.globalAlpha = 0.85;
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], p.x, p.y);
+        p.y += p.speed;
+        if (p.y > c.height) { p.y = -20; p.x = Math.random() * c.width; }
+      });
+    }
+    bgRaf = requestAnimationFrame(draw);
+  }
+  draw();
+  addCleanup(() => cancelAnimationFrame(bgRaf));
+}
+
+let draggedApp = null;
+function handleDragStart(e) {
+  draggedApp = e.target.closest('.app-icon').dataset.id;
+  e.dataTransfer.effectAllowed = 'move';
+}
+function handleDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+}
+function handleDrop(e) {
+  e.preventDefault();
+  const target = e.target.closest('.app-icon');
+  if (!target || !draggedApp) return;
+  const targetApp = target.dataset.id;
+  if (draggedApp === targetApp) return;
+
+  const order = state.appOrder || [...APP_ORDER];
+  const fromIdx = order.indexOf(draggedApp);
+  const toIdx = order.indexOf(targetApp);
+  if (fromIdx === -1 || toIdx === -1) return;
+
+  order.splice(fromIdx, 1);
+  order.splice(toIdx, 0, draggedApp);
+  state.appOrder = order;
+  save();
   renderHome();
-  updateSettingsUI();
 }
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', boot);
-} else {
-  boot();
+
+function renderHome() {
+  const pagesEl = $('#app-pages');
+  const dotsEl = $('#page-dots');
+  if (!pagesEl) return;
+
+  const order = state.appOrder || [...APP_ORDER];
+  const perPage = 16;
+  const totalPages = Math.ceil(order.length / perPage);
+  let html = '';
+  
+  for (let p = 0; p < totalPages; p++) {
+    const pageApps = order.slice(p * perPage, (p + 1) * perPage);
+    html += `<div class="app-page" data-page="${p}">
+      <div class="app-grid">
+        ${pageApps.map(id => `<button class="app-icon" draggable="true" data-id="${id}" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span><span class="label">${APPS[id].name}</span></button>`).join('')}
+      </div>
+    </div>`;
+  }
+  
+  pagesEl.innerHTML = html;
+  
+  if (dotsEl) {
+    dotsEl.innerHTML = Array.from({length: totalPages}).map((_, i) => `<div class="page-dot ${i === 0 ? 'active' : ''}" data-page="${i}" onclick="goToPage(${i})"></div>`).join('');
+  }
+  
+  const dock = $('#phone-dock');
+  if (dock) dock.innerHTML = DOCK.map(id => `<button class="app-icon" onclick="openApp('${id}')"><span class="box app-${id}">${APPS[id].icon}</span></button>`).join('');
+  
+  if (!pagesEl.dataset.listener) {
+    pagesEl.addEventListener('scroll', () => {
+      const page = Math.round(pagesEl.scrollLeft / pagesEl.clientWidth);
+      document.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === page));
+    });
+    pagesEl.addEventListener('dragstart', handleDragStart);
+    pagesEl.addEventListener('dragover', handleDragOver);
+    pagesEl.addEventListener('drop', handleDrop);
+    pagesEl.dataset.listener = 'true';
+  }
 }
+
+function goToPage(p) {
+  const pagesEl = $('#app-pages');
+  if (pagesEl) pagesEl.scrollTo({ left: p * pagesEl.clientWidth, behavior: 'smooth' });
+}
+
+function resetAppOrder() {
+  state.appOrder = null;
+  save();
+  renderHome();
+  toast('Раскладка сброшена', '🔄');
+}
+
+function openApp(id) { 
+  runCleanups(); 
+  const a = APPS[id]; if (!a) return; 
+  state.currentApp = id; 
+  $('#app-title').textContent = a.name; 
+  const c = $('#app-content'); 
+  c.innerHTML = `<div class="app-scroll">${a.render()}</div>`; 
+  c.scrollTop = 0; 
+  $('#app-screen').classList.add('active'); 
+  if (a.init) a.init(); 
+}
+function closeApp() { 
+  runCleanups(); 
+  state.currentApp = null; 
+  $('#app-screen').classList.remove('active'); 
+}
+
+function boot() { applyTheme(); renderHome(); updateSettingsUI(); }
+boot();
