@@ -159,4 +159,29 @@
 .calc-display { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 18px; padding: 18px; text-align: right; font-family: var(--f-m); font-size: 28px; color: #fff; overflow: hidden; }
 .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .calc-grid button { height: 50px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; font-size: 17px; font-weight: 500; }
-.calc-grid button.op { background: rgba(167,139,250,0.2
+.calc-grid button.op { background: rgba(167,139,250,0.2); color: #d8c9ff; }
+.calc-grid button.eq { background: linear-gradient(135deg, var(--violet-neon), var(--pink)); }
+
+.timer-modes { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+.timer-modes button { padding: 8px 16px; border-radius: 100px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--dim); font-size: 12px; }
+.timer-modes button.active { background: linear-gradient(135deg, var(--violet-neon), var(--pink)); color: #fff; }
+.timer-display { font-family: var(--f-d); font-size: 58px; font-weight: 600; text-align: center; color: #fff; padding: 18px; background: rgba(0,0,0,0.35); border-radius: 22px; border: 1px solid var(--border); }
+.timer-ctrl { display: flex; gap: 12px; justify-content: center; margin-top: 10px; }
+.timer-ctrl button { width: 60px; height: 60px; border-radius: 50%; font-size: 24px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; }
+.timer-ctrl .t-start { background: linear-gradient(135deg, var(--violet-neon), var(--pink)); }
+.laps { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; margin-top: 12px; }
+.lap-row { display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; font-family: var(--f-m); font-size: 12.5px; color: var(--dim); }
+
+.todo-input-row { display: flex; gap: 10px; }
+.todo-input-row input { flex: 1; background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; color: #fff; outline: none; }
+.todo-list { display: flex; flex-direction: column; gap: 8px; }
+.todo-item { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+.todo-check { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--border-2); display: grid; place-items: center; cursor: pointer; }
+.todo-item.done .todo-check { background: linear-gradient(135deg, var(--violet-neon), var(--pink)); border-color: transparent; }
+.todo-text { flex: 1; font-size: 13.5px; color: #fff; }
+.todo-item.done .todo-text { text-decoration: line-through; color: var(--dim-2); }
+.todo-del { width: 28px; height: 28px; border-radius: 8px; color: var(--dim); }
+.todo-empty { text-align: center; padding: 36px 12px; color: var(--dim); }
+
+.world-clock-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-family: var(--f-m); }
+.world-clock-row b { color: var(--violet-neon); }
